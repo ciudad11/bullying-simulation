@@ -985,6 +985,29 @@ def _evaluator_logic(state: SharedState) -> dict:
                     # R7：群体层面的支持为「规范残余」提供新增证据 → 轻度刷新
                     state.norm_residual = max(state.norm_residual, 0.15)
 
+    # 制止残余的观察效应：上一轮干预后霸凌者本轮确实没有攻击（有攻击时残余已在上面清零），
+    # 攻击频率/严重度随残余继续回落，避免「霸凌者已经收手、强度却原地不动」。
+    _mom_cfg = config.get("observed_stop_momentum", {}) if isinstance(config, dict) else {}
+    if not isinstance(_mom_cfg, dict):
+        _mom_cfg = {}
+    if state.immediate_stop_residual > 0.0:
+        for _idx, _tgt in enumerate(("attack_frequency", "attack_severity")):
+            _coef = float(_mom_cfg.get(_tgt, (0.10, 0.05)[_idx]))
+            _delta = -round(_coef * state.immediate_stop_residual, 4)
+            if _delta >= 0:
+                continue
+            proposals.append(StateTransitionEngine.make_proposal(
+                target_state=_tgt,
+                delta=_delta,
+                source="observed_stop",
+                rule_id="OBSERVED_STOP_MOMENTUM",
+                event_id=f"round{state.round}_{_tgt}_momentum",
+                evidence=[f"stop_residual={state.immediate_stop_residual:.3f}", "bully_no_attack"],
+            ))
+            if _tgt == "attack_frequency":
+                working_bullying = max(0.0, working_bullying + _delta)
+            print(f"    [Momentum] 霸凌者未攻击, {_tgt} 提案{_delta:.4f}")
+
     # ===== 后处理规则（基于预测值产出提案）=====
     predicted_bullying = working_bullying
 

@@ -1235,6 +1235,70 @@ TENDENCY_RESPONSES = {
             ],
         },
     },
+
+    # ==================== BSIAR 量规约束引入的两个倾向（情景人物声明专用）====================
+    # 霸凌者「幕后操控」：表面客气、借别人的手推动排挤。句子不带操控族标记词，
+    # 这样人设被误判成 indirect 的正义旁观者拿它渲染时不会说出递话撇清的话。
+    "instigate_exclusion": {
+        "openers": [
+            "（笑着朝旁边几个人招了招手）",
+            "（手里转着笔，朝角落那边瞟了一下）",
+            "（把椅子往旁边一挪，跟边上的人挨着坐）",
+            "（笑着打了声招呼，转过身去跟别人咬耳朵）",
+            "（一只手搭在同桌肩上，话说得漫不经心）",
+        ],
+        "tails": [
+            "……{obj}的事我就带到，怎么打算你们自己心里有谱。",
+            "（把{obj}往桌上一放）话说完了，信不信随你们。",
+            "这话出了这个门我可不认，你们听明白就行。",
+            "我就是随口一提，你们别当我是认真的。",
+            "跟你们关系好我才讲这些，别人我还不讲。",
+        ],
+        "low": [
+            "跟你们讲一句，{other}那人你们还摸不清，处久了就知道了。",
+            "{reply}你们听听就得了，别往心里去，也别跟{other}走得太近。",
+            "新来的是吧？慢慢就明白这班里谁跟谁玩得到一块儿了。",
+            "我倒没什么意见，就是提醒你们一句，省得以后麻烦。",
+        ],
+        "high": [
+            "你们自己看着办，反正跟我玩得好的，都晓得该跟谁保持点距离。",
+            "{obj}这事我提一嘴，{other}那个人不值得你们上心。",
+            "跟{other}走得近的，回头别来找我，这话我放这儿。",
+            "你们谁跟{other}多说了两句话，回头有人问起来，可不关我的事。",
+            "{lv}我不是要你们孤立谁，是你们自己就会看明白。",
+        ],
+    },
+    # 受害者「拒绝顶回」：被逼到头上不给、不退。台词不含示弱标记，
+    # 硬气人设与内心发虚可以同时成立（力度落在动作里，不靠示弱词）。
+    "refuse_pushback": {
+        "openers": [
+            "（下巴一扬，往前站了半步）",
+            "（两只手插着兜，站得稳稳的）",
+            "（把书包带一拉，挺直了背）",
+            "（眼睛直直地看过去，没眨一下）",
+            "（嘴角一撇，话赶着话往外顶）",
+        ],
+        "tails": [
+            "……话我说到这儿，谁来问都是这一句。",
+            "（说完把{obj}往怀里一收）你们要抢，就当着人抢。",
+            "我今天要是不把话顶回去，明天你们还得来。",
+            "我不管你们私下怎么商量，当面我就这一句：不给。",
+            "{obj}我拿稳了，你们谁来也不放。",
+        ],
+        "low": [
+            "这个我偏不答应，你们换个人使唤去。",
+            "{reply}这话我原样还给你，我不吃这一套。",
+            "东西是我的，凭什么到你手里，你说个道理出来。",
+            "我今天就是不松口，你们看着办。",
+        ],
+        "high": [
+            "你把手拿开，{obj}我带走了，你们谁也别拦。",
+            "嘴长在我脸上，话我就撂在这儿：不给，也不怕你们去找谁。",
+            "{lv}我也有火气，今天你们别指望我点头。",
+            "你们人多我看见了，可我这回就是不答应，话说完了。",
+            "{reply}我听清了，给你原话：没门。",
+        ],
+    },
 }
 
 
@@ -2474,17 +2538,33 @@ def _top_up(kept: list, filler: list, floor: int) -> list:
     return out
 
 
+# 原 26 键的冻结序（v2026-11-20 时的字典序），见 `_tendency_index`。
+_LEGACY_TENDENCY_ORDER = (
+    "apologize", "avoid", "back_off", "endure_quietly", "escalate_severe",
+    "follow_majority", "hesitate", "low_intensity_taunt", "mild_reminder",
+    "observe_quiet", "provoke", "report_teacher", "resist_follow", "respond",
+    "respond_cautious", "seek_help", "silence_fear", "silent_resist",
+    "support_justice", "support_victim", "thank_relieved", "thank_worried",
+    "wait_observe", "weak_protest", "withdraw", "withdraw_cry",
+)
+
+
 def _tendency_index(tendency: str) -> int:
-    """26 键**排序后**的稳定序号，只用来当库窗口的组号。
+    """倾向的稳定序号，只用来当库窗口的组号。
 
     为什么不用 `TENDENCY_RESPONSES` 的插入序：dict 插入序会随文案增删而漂移，
     组号跟着漂 ⇒ 同一格同一倾向的池成员在两次改动之间悄悄换了内容，
     而键名没变（#54-7 要守的正是「成员/顺序只由 (倾向,档,角色,情景,立场) 决定」，
     词典书写顺序不属于这五个维度）。排序序只依赖键名本身。
+
+    BSiar 改造：原 26 键的序号**冻结**在 `_LEGACY_TENDENCY_ORDER`，之后新增的键
+    按字典序接在后面。否则新增键会把它之后的所有键挤后一位，既有格的库窗口
+    跟着换成员（文案没改、台词却变了）。
     """
     order = getattr(_tendency_index, "_order", None)
     if order is None:
-        order = tuple(sorted(TENDENCY_RESPONSES))
+        extra = tuple(sorted(set(TENDENCY_RESPONSES) - set(_LEGACY_TENDENCY_ORDER)))
+        order = _LEGACY_TENDENCY_ORDER + extra
         _tendency_index._order = order
     try:
         return order.index(tendency)

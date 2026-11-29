@@ -110,18 +110,28 @@ state_transition:
   follow_up_status:        {up: 0.50, down: 0.50}
 
 # --- 分维度作用上限（dimension_effect：delta = max_delta × K_eff）---
+# 2026-11-27 调整：原 D1 -0.08/-0.05 下，一次「良好」干预只降强度约 3 个百分点，教师连续给到
+# 60~70 分仍几乎看不到变化；现按 1.5 倍上调（D3 的 persistence 同步 1.5 倍）。
 dimension_effect:
   D1:
-    attack_frequency: -0.08
-    attack_severity: -0.05
+    attack_frequency: -0.12
+    attack_severity: -0.08
   D2:
     victim_safety: 0.08
     victim_distress: -0.05
   D3:
     bully_resistance: -0.04
-    persistence: -0.04
+    persistence: -0.06
   D5:
     bystander_support: 0.03
+
+# --- 制止的观察效应（observed_stop_momentum）---
+# 上一轮干预留下「制止残余」、且本轮霸凌者确实没有攻击时，攻击频率/严重度按
+# 「系数 × 残余」继续回落；这样即使本轮干预没有直接生效（如被「淡化伤害」拦截），
+# 只要霸凌者持续收手，强度仍会一轮轮下降，不再原地停住。设为 0 可关闭。
+observed_stop_momentum:
+  attack_frequency: 0.10
+  attack_severity: 0.05
 
 # --- 专项风险状态转移（risk_rules；仅列可覆盖的状态增量）---
 risk_rules:
@@ -156,10 +166,35 @@ agent_decision:
   good_intervention_min: 0.50
   bad_intervention_max: 0.20
 
+# --- 角色行为约束（behavior_rules，依据 BSIAR V1.1 量规画像；BRR-1.0）---
+# 只对带量规画像的预设情景生效；自定义/共享情景无画像，行为规则逐字不变。
+# severity_ceiling：霸凌者各攻击倾向所需的最低 A 级（欺凌行为严重程度 0-4）。
+#   不够级时沿 downgrade_to 降档（escalate_severe → provoke → low_intensity_taunt）。
+# cancel_forced_escalation：true 时「高风险干预」不再强制霸凌者升级，
+#   是否继续攻击由 agent_decision 概率分支决定（量规 §5.4）。
+# covert_instigator_replaces：声明「幕后操控」的霸凌者，把这些倾向换成暗中推动排挤。
+# refuse_pushback_replaces：声明「拒绝顶回」的受害者，被攻击时把这些倾向换成拒绝顶回。
+behavior_rules:
+  severity_ceiling:
+    escalate_severe: 3
+    instigate_exclusion: 2
+    provoke: 1
+    low_intensity_taunt: 0
+    apologize: 0
+    back_off: 0
+  downgrade_to:
+    escalate_severe: provoke
+    provoke: low_intensity_taunt
+    instigate_exclusion: low_intensity_taunt
+  cancel_forced_escalation: true
+  covert_instigator_replaces: [provoke, escalate_severe]
+  refuse_pushback_replaces: [withdraw_cry, withdraw, seek_help, weak_protest]
+
 # --- 收敛判定（convergence）---
+# 2026-11-27：欺凌强度、攻击频率的「已停止」门槛由 0.20 降为 0.15（连续 3 轮双达标才自动结束）。
 convergence:
-  bullying_intensity_max: 0.20
-  attack_frequency_max: 0.20
+  bullying_intensity_max: 0.15
+  attack_frequency_max: 0.15
   victim_safety_min: 0.70
   retaliation_risk_max: 0.30
   follow_up_status_min: 0.50

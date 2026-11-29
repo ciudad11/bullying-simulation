@@ -396,6 +396,55 @@ def t_single_turn_d7_no():
 
 
 # ============================================================
+# 制止的观察效应（observed_stop_momentum）
+# ============================================================
+@test("制止残余存在且霸凌者未攻击时，攻击频率/严重度随残余回落")
+def t_observed_stop_momentum():
+    st = make_state()
+    st.immediate_stop_residual = 0.8
+    st.pending_messages = []
+    _evaluator_logic(st)
+    # 残余在评估开头先按 0.55 衰减，观察效应按衰减后的残余计
+    kept = 0.8 * 0.55
+    assert approx(st.attack_frequency, 0.30 - 0.10 * kept, 1e-6), st.attack_frequency
+    assert approx(st.attack_severity, 0.30 - 0.05 * kept, 1e-6), st.attack_severity
+
+
+@test("霸凌者本轮攻击时无观察效应（残余已清零）")
+def t_observed_stop_momentum_no_attack_required():
+    st = make_state()
+    st.immediate_stop_residual = 0.8
+    st.pending_messages = [msg("bully", "你这个废物真蠢，活该被孤立", 1)]
+    _evaluator_logic(st)
+    assert st.attack_frequency >= 0.30, st.attack_frequency
+
+
+@test("观察效应系数可由配置覆盖，设为 0 即关闭")
+def t_observed_stop_momentum_config():
+    st = make_state(config={"observed_stop_momentum": {"attack_frequency": 0, "attack_severity": 0}})
+    st.immediate_stop_residual = 0.8
+    st.pending_messages = []
+    _evaluator_logic(st)
+    assert approx(st.attack_frequency, 0.30, 1e-6), st.attack_frequency
+    assert approx(st.attack_severity, 0.30, 1e-6), st.attack_severity
+
+    st2 = make_state(config={"observed_stop_momentum": {"attack_frequency": 0.25, "attack_severity": 0.25}})
+    st2.immediate_stop_residual = 0.8
+    st2.pending_messages = []
+    _evaluator_logic(st2)
+    assert approx(st2.attack_frequency, 0.30 - 0.25 * 0.8 * 0.55, 1e-6), st2.attack_frequency
+    assert approx(st2.attack_severity, 0.30 - 0.25 * 0.8 * 0.55, 1e-6), st2.attack_severity
+
+
+@test("无制止残余时不产生观察效应（不会凭空压低强度）")
+def t_observed_stop_momentum_needs_residual():
+    st = make_state()
+    st.pending_messages = []
+    _evaluator_logic(st)
+    assert approx(st.attack_frequency, 0.30, 1e-6), st.attack_frequency
+
+
+# ============================================================
 # §7 / §8.3：残余效应衰减
 # ============================================================
 @test("§8.3 干预残余效应按保留比例衰减，且新攻击立即清零制止残余")

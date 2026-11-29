@@ -343,6 +343,7 @@ class SharedState:
     # ----- 场景信息 -----
     scenario_title: str = ""
     scenario_description: str = ""
+    scenario_id: str = ""  # 预设情景 id（web/app.py `_scenarios`），量规画像按它匹配
 
     # ----- 干预相关 -----
     last_intervention: str = ""
@@ -593,6 +594,8 @@ def create_initial_state(level: int = 2, max_rounds: int = 40, config: dict = No
         scenario_title = st
         scenario_description = sd
 
+    scenario_id = str(scenario.get("id") or "") if scenario else ""
+
     return SharedState(
         round=0,
         max_rounds=max_rounds,
@@ -617,6 +620,7 @@ def create_initial_state(level: int = 2, max_rounds: int = 40, config: dict = No
         metrics_history=[],
         scenario_title=scenario_title,
         scenario_description=scenario_description,
+        scenario_id=scenario_id,
         obvq_state=OBVQState(),
         role_map=role_map,
     )

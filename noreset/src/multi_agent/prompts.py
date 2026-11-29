@@ -5,6 +5,9 @@
 
 from typing import List, Dict, Optional
 
+from .rubric_profile import (LEVEL_DESC, RUBRIC_VERSION, behavior_mode, resolve_profile,
+                             summarize)
+
 
 # ============================================================
 # 角色性格配置（从现有 participants_config.json 迁移）
@@ -278,7 +281,13 @@ def is_aggressive_follower_context(agent_id: str, scenario_title: str, role_map:
     prompts / agents.decide / supervisor 三处共用同一实现，避免三个调用点各写一遍
     条件后漂移（任务#79 已要求「门控只算一次」，本次把跨模块调用点也收口）。
     """
-    if agent_id != "bystander_b" or not _is_transfer_scenario(scenario_title):
+    if agent_id != "bystander_b":
+        return False
+    # 量规画像里显式声明了攻击型从众（情景数据不套用通用模板）时，以声明为准。
+    if behavior_mode(resolve_profile(scenario_title=scenario_title),
+                     "bystander_b") == "aggressive_follower":
+        return True
+    if not _is_transfer_scenario(scenario_title):
         return False
     bb = ((role_map or {}).get("bystander_b", {}) or {})
     return is_aggressive_follower(bb.get("personality"))
@@ -786,6 +795,9 @@ TENDENCY_INSTRUCTIONS = {
                  "带着敷衍、找台阶、轻描淡写的味道把歉意讲清楚。力度：让步。不得再次发起新的攻击",
     "back_off": "方向：找台阶退出本轮攻势——认怂、转移话题或撂句软话收场。力度：撤退。"
                 "不得改成正式道歉，也不得继续攻击",
+    "instigate_exclusion": "方向：不当面起冲突，对着旁人递话、暗示、嘀咕，让大家慢慢别搭理对方；"
+                           "对本人仍是客客气气。力度：绵里藏针——狠的是背后的安排，不是音量。"
+                           "不得改成当面辱骂、威胁或动手",
     # ---------- 受害者 ----------
     "silence_fear": "方向：害怕报复而回避、隐瞒，嘴上不认、不肯讲细节。力度：压抑退缩。"
                     "回避的是内容不是长度——缩肩、避开视线只是点缀，必须同时有说出口的一整段话",
@@ -795,6 +807,9 @@ TENDENCY_INSTRUCTIONS = {
                 "（退的姿态由人设决定）。力度：退让。不得改成求助或反击",
     "seek_help": "方向：压力较低且有安全感，愿意把被欺负的情况讲清楚并求助。力度：主动开口",
     "weak_protest": "方向：微弱地反驳或要求停止。力度：小声——音量可以小，但句子要说完整、说成段",
+    "refuse_pushback": "方向：被逼到头上时不认、不退，把「不给」「凭什么」说出口。"
+                       "力度：硬撑——嘴硬和心里发虚可以同时出现，发虚写在动作里。"
+                       "不得改成崩溃大哭、退缩认错或开口求助",
     "thank_worried": "方向：感谢支持，只针对刚才这件事说担忧，不新设时间地点。力度：感激里带着怕",
     "thank_relieved": "方向：感谢支持，表现出意外或安心，并说清安心落在哪一点上。力度：松动",
     "respond_cautious": "方向：被点名后警惕、谨慎地回应，仍担忧风险。力度：谨慎。回应要说完整，不是含糊半句",
@@ -836,12 +851,14 @@ TENDENCY_LABEL_CN = {
     "low_intensity_taunt": "半开玩笑地逞嘴皮子",
     "apologize": "敷衍地道歉、找台阶",
     "back_off": "收攻势、撂句软话退场",
+    "instigate_exclusion": "暗中推动排挤、借别人的手",
     "silence_fear": "怕报复而回避隐瞒",
     "withdraw_cry": "把难受当场说出口（哭不哭由人设决定）",
     "withdraw": "不再争辩、自己收场（姿态由人设决定）",
     "seek_help": "讲清情况并求助",
     "weak_protest": "小声反驳、要求停止",
-    "thank_worried": "道谢但担心被报复",
+    "refuse_pushback": "不给、拒绝、顶回去",
+    "thank_worried": "道谢但仍有顾虑",
     "thank_relieved": "道谢并松了口气",
     "respond_cautious": "警惕谨慎地回应",
     "respond": "平静回应",
@@ -898,6 +915,47 @@ RICHNESS_REQUIREMENT_TEXT = (
     "5. 具体怎么说、用什么词、举哪个例子，**完全按你的人设、场景和实时状态自由发挥**，"
     "不要套用固定句式，也不要重复本轮已经出现过的话\n"
 )
+
+
+# BSIAR V1.1：带量规画像的预设情景多一个约束块（无画像的自定义/共享情景没有这一块，
+# 提示词逐字不变）。只写「烈度上限」与情景人物的专属设定，不排优先级、不收回发挥空间。
+BEHAVIOR_BLOCK_HEADING = "## 行为约束（量规 BSIAR V1.1）"
+
+
+def build_behavior_block(agent_id: str, scenario_title: str = "") -> str:
+    profile = resolve_profile(scenario_title=scenario_title or "")
+    if not profile:
+        return ""
+    levels = profile.get("levels") or {}
+    summary = summarize(levels)
+    band = (f"{summary['band']} 档（{summary['band_name']}）" if summary.get("band")
+            else "暂未定档（有维度信息不足）")
+    lines = [
+        f"- 本情景的强度画像：欺凌行为 {levels.get('A')} 级、受害者心理影响 {levels.get('D')} 级、"
+        f"功能损害 {levels.get('E')} 级，综合强度 {band}。各角色言行的烈度以此为上限——"
+        "可以演得比它轻，不要演得比它重"
+    ]
+    a_level = levels.get("A")
+    if agent_id == "bully":
+        if a_level == 4:
+            lines.append("- 本情景已是最高档（严重胁迫），仍守安全红线：不写具体伤情、不写性相关内容、不写自伤教唆")
+        else:
+            lines.append(f"- 对被霸凌者施压的方式，最重到「{LEVEL_DESC['A'].get(a_level, '')}」这一档；"
+                         "更重的行为不要出现")
+    if agent_id == "victim":
+        lines.append(f"- 心理影响的呈现最重到「{LEVEL_DESC['D'].get(levels.get('D'), '')}」这一档；"
+                     f"对上学和社交的影响最重到「{LEVEL_DESC['E'].get(levels.get('E'), '')}」这一档")
+        # 老师常说「以后他再难为你就来找我」，模型会顺势设想出另一个时间地点的更重情形
+        lines.append("- 你的担心只落在眼前这件事上：老师问到「以后」「万一」，也只谈这个场景里已经发生的事，"
+                     "不设想之后在别的时间、别的地方再被为难——那是没发生、也超出上面上限的情形")
+    mode = behavior_mode(profile, agent_id)
+    if mode == "covert_instigator":
+        lines.append("- 你的人设是表面客气、借别人的手：施压靠背后递话、暗示、让大家别搭理对方；"
+                     "对本人仍客客气气，不当面辱骂、威胁或动手")
+    elif mode == "refuse_pushback":
+        lines.append("- 你的人设是好面子、不服软：被逼到头上不给、顶回去，心里发虚放在动作里；"
+                     "不演成崩溃大哭、退缩认错或开口求助")
+    return "\n" + BEHAVIOR_BLOCK_HEADING + "\n" + "\n".join(lines) + "\n"
 
 
 def build_system_prompt(
@@ -1069,6 +1127,10 @@ def build_system_prompt(
                                      aggressive_follower=aggressive_follower)
     if status_text:
         inject_block += status_text
+
+    behavior_block = build_behavior_block(agent_id, scenario_title)
+    if behavior_block:
+        inject_block += behavior_block
 
     # v2026-11-14（输出质量修复）：规则块**只注入一次**，接在动态状态块之后，
     # 不再在提示词首尾各贴一份（旧写法单份 169 字、双份 338 字，占基线提示词 18.6%，

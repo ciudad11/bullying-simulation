@@ -6,6 +6,7 @@ from datetime import datetime
 from .state import SharedState, Message, get_termination_params
 from dataclasses import asdict
 from .agents import create_agent
+from .behavior_constraints import apply_behavior_constraints
 from .llm_client import (get_preset_response, build_preset_context, tendency_pool_key,
                          pick_variant_index)
 from .graph_builder import get_llm_client
@@ -486,6 +487,9 @@ def _agent_logic(state: SharedState, agent_id: str,
     agent.name = _get_agent_info(state.role_map)[agent_id]["name_cn"]
     agent_name = agent.name
     decision = agent.decide(state)
+    # BSIAR：量规画像只筛「不允许出现的行为」，不改发言资格与概率策略；
+    # 无画像情景（自定义/共享）原样返回。
+    decision, constraint_note = apply_behavior_constraints(decision, state, agent_id)
     raw_decision = asdict(decision)
     # 人人都有倾向：decide 各分支均已给出；此处仅作防漏网的兜底。
     tendency = decision.reaction_tendency
@@ -544,6 +548,8 @@ def _agent_logic(state: SharedState, agent_id: str,
     # 人设证据：降级台词为什么是这个腔、筛掉了哪一档，看这两栏即可复核。
     evidence["persona_word"] = slot_context.get("sw", "")
     evidence["persona_stance"] = slot_context.get("_stance", "neutral")
+    # 量规约束证据：这一轮倾向是否被画像修正、依据哪条规则
+    evidence["behavior_constraint"] = constraint_note
 
     source = "preset_offline"
     raw_text = ""

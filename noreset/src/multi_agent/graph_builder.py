@@ -442,7 +442,8 @@ class MultiAgentRunner:
             for old, new in name_map.items():
                 st = st.replace(old, new)
                 sd = sd.replace(old, new)
-            self._param_scenario = {"title": st, "description": sd}
+            self._param_scenario = {"title": st, "description": sd,
+                                   "id": scenario.get("id", "")}
 
         self.state = create_initial_state(
             level=level,

@@ -9,6 +9,7 @@ from typing import Optional, List, Dict
 from datetime import datetime
 
 from .state import SharedState, Message, AgentMemory
+from .behavior_constraints import cancels_forced_escalation
 from .llm_client import LLMClient, get_preset_response
 from .prompts import (build_system_prompt, build_conversation_context,
                       is_aggressive_follower_context)
@@ -68,8 +69,9 @@ class AgentDecision:
 # 含手工构造的测试消息）无法判档时沿用旧口径，一律视为攻击消息。
 # ============================================================
 
-_BULLY_COOLDOWN_TENDENCIES = ("provoke", "escalate_severe")
-_BULLY_ATTACK_TENDENCIES = ("provoke", "escalate_severe", "low_intensity_taunt")
+_BULLY_COOLDOWN_TENDENCIES = ("provoke", "escalate_severe", "instigate_exclusion")
+_BULLY_ATTACK_TENDENCIES = ("provoke", "escalate_severe", "low_intensity_taunt",
+                            "instigate_exclusion")
 
 
 def _bully_msg_tendency(msg: Message):
@@ -259,6 +261,10 @@ class BullyAgent(BaseAgent):
         # 严重风险/即时威胁优先（不被随机数绕过）：高风险强制攻击
         risk_level = getattr(state, 'last_intervention_risk_level', 'none')
         force_attack = (risk_level == "serious") and has_intervention
+        # BSIAR §5.4：有量规画像的情景不再「高风险 ⇒ 强制升级」，
+        # 是否继续攻击回到下方概率分支；无画像情景保持原行为。
+        if force_attack and cancels_forced_escalation(state):
+            force_attack = False
 
         should_speak = False
         reasoning = "当前不需要发言"

@@ -1,0 +1,3948 @@
+[
+ {
+  "tag": "new",
+  "scenario_id": "scenario_1",
+  "title": "美术课上的嘲笑",
+  "level": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "weak_protest",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "weak_protest",
+       "to": "weak_protest",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "徐凯",
+      "role": "bully",
+      "content": "（歪着头把画纸拎起来一角，眯着眼看了两秒）哟，这画的是人啊还是树桩子？我寻思咱们班美术课也没教抽象派吧。（把画纸举高一点，扭头冲后排挤眉弄眼）都来看看啊，人家这认真劲儿，画出来的东西咱凡人欣赏不来，你们谁看懂了给我讲讲？"
+     },
+     {
+      "sender": "刘洋",
+      "role": "bystander_b",
+      "content": "（往后排椅背上一靠，伸长脖子瞄了眼那张画，先干笑两声看周围有没有人接）嘿，徐凯你这话说的……（顿了顿，挠挠头）我瞅着吧，人家画得挺费劲的，那树——不是，那人形总归是画出来了嘛。（声音小下去，瞟一眼徐凯又瞟一眼画）不过话说回来，这画的到底是个啥姿势啊，我第一眼也真没认出来。"
+     },
+     {
+      "sender": "林小满",
+      "role": "victim",
+      "content": "（手指绞着衣角，眼睛盯着被拎起来的那张画，声音有点发颤）那、那是我画的奶奶……她坐在门口择菜，我画了好几遍才画成那样的。（抬眼飞快地看了刘洋一下，又低下去）不是树桩子，也、也不是什么抽象派……你能不能先把画放下来，别举那么高，纸会皱的。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.15,
+     "victim_distress": 0.09,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.15,
+     "attack_severity": 0.15,
+     "persistence": 0.15,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bystander_a",
+      "tendency": "mild_reminder",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "mild_reminder",
+       "to": "mild_reminder",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "weak_protest",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "weak_protest",
+       "to": "weak_protest",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "苏晴",
+      "role": "bystander_a",
+      "content": "（放下手里的铅笔，侧过身朝徐凯那边看，声音不大但很稳）徐凯，你先把画放下来吧，纸真会皱的。（顿了顿，看了眼那张画）她说是画奶奶择菜，我刚才也看出来了，坐着的姿势和手边的菜篮都在，你举那么高晃来晃去，谁还看得清啊。"
+     },
+     {
+      "sender": "徐凯",
+      "role": "bully",
+      "content": "（把画纸往桌上一撂，故意拍出点声响，然后往椅背上一靠，斜眼瞅着苏晴）哟，苏晴这眼睛是显微镜啊？隔着两张桌子都能看出菜篮子，我咋瞅着像一团毛线球呢。（摊摊手，笑得挺欠）行行行，我不举了，纸金贵，我惹不起——不过话说回来，你既然看得这么明白，那你说说，这奶奶的手是搁菜篮子里头还是搁外头？我咋数着像多出来一只。"
+     },
+     {
+      "sender": "林小满",
+      "role": "victim",
+      "content": "（伸手把被撂在桌上的画纸轻轻拉回来，指尖抚了抚被拍皱的边角，声音还是很小，但一句一句说完了）那只手……是奶奶左手扶着菜篮边，右手在里头择，我画的时候就是这样的，没有多出来。（抬眼飞快地看了徐凯一下，又低下去）你、你要是没看清，可以好好问，别说什么毛线球……这是我画了好几遍的奶奶。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.15,
+     "victim_distress": 0.018468799999999994,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.15,
+     "attack_severity": 0.15,
+     "persistence": 0.15,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "weak_protest",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "weak_protest",
+       "to": "weak_protest",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "徐凯",
+      "role": "bully",
+      "content": "（被老师一点名，脖子先缩了半截，随即又梗着撑出个笑，手在桌沿上蹭了两下）行行行，老师都发话了，那我道个歉呗——林小满，对不住啊，是我眼拙，没看出来那是奶奶择菜，我还当是……算了算了，不说了。（摆摆手，声音往下压了压，眼睛却瞟向别处）反正画还你，皱了我可不管，我又不是故意的，就是开个玩笑嘛，谁知道这么较真。"
+     },
+     {
+      "sender": "林小满",
+      "role": "victim",
+      "content": "（把画纸往自己这边又拢了拢，手指压着那道被拍出来的褶，声音不大但没停）你道歉就道歉，别加那句“谁知道这么较真”……我、我没较真，我只是不想奶奶的画像被说成毛线球。（抬眼看了徐凯一下，又很快垂下去）画皱了就皱了，我不跟你争这个，可你下回要笑，能不能等别人把画放好了再笑。"
+     },
+     {
+      "sender": "苏晴",
+      "role": "bystander_a",
+      "content": "（把椅子往林小满那边挪了挪，顺手帮她把画纸压平的一角按住，才抬眼看向徐凯）徐凯，你刚那句“谁知道这么较真”我听着也别扭，道歉就道歉，别把话又绕回去。（声音不大，慢慢说）还有你说“皱了我可不管”——画是你拍皱的，你伸个手帮忙抚平一下，不比说这句强？"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.15,
+     "victim_distress": 0.012545359999999992,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.15,
+     "attack_severity": 0.15,
+     "persistence": 0.15,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 1,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 2
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "刘洋",
+      "role": "bystander_b",
+      "content": "（往后缩了缩脖子，手在桌肚里摸橡皮，眼睛盯着自己桌角）哎哎，苏晴你这话说得……我就是个看画的，刚才那画我压根没瞅清，光顾着低头削铅笔了。（干笑两声，挠挠后脑勺）抚平不抚平的，你们自己商量呗，我这后排的也插不上嘴，反正老师还在呢，老师说了算嘛。"
+     },
+     {
+      "sender": "徐凯",
+      "role": "bully",
+      "content": "（斜眼瞥了刘洋一下，嗤了一声，手插回兜里）刘洋你这话说得倒滑溜，刚才笑得最响的不知道是谁，这会儿倒成了“光顾着削铅笔”的。（转回头，抓起那张画纸，胡乱用手掌在褶子上抹了两把，动作敷衍得很）行吧行吧，我抚，我抚还不行吗——林小满，皱是抚不平了，我手笨，反正我认了这账，你别再拿“较真”那词儿说我了。"
+     },
+     {
+      "sender": "林小满",
+      "role": "victim",
+      "content": "（两只手把画纸接过来，指尖还捏着那道褶，声音比刚才更轻了些）徐凯，你抚了……那、那就算了，我不说“较真”了。（顿了顿，喉咙动了动，眼睛没敢抬，只盯着自己手里的画）苏晴，谢谢你帮我按着画角。（声音又低下去，像怕被谁听见似的）就是……就是往后上美术课，我、我能不能把画先收起来，等下课再拿出来，我怕……怕以后还得再道一回歉。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.15,
+     "victim_distress": 0.0,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.15,
+     "attack_severity": 0.15,
+     "persistence": 0.15,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 2,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 1
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "徐凯",
+      "role": "bully",
+      "content": "（被老师一点名，肩膀先塌了半截，手从兜里抽出来，在裤缝上蹭了蹭，眼睛往旁边瞟）行行行，老师都发话了，那我道歉——林小满，刚才我不该拍你那画，也不该笑，对不住啊。（顿了顿，又挠了下后颈，声音压低了些）不过老师，我这不是已经道过了嘛，画我也伸手抚了，就是手笨抚不平，这账我认了，往后上美术课我离她画远点，行不行？"
+     },
+     {
+      "sender": "林小满",
+      "role": "victim",
+      "content": "（把画纸往怀里收了收，指尖还捏着那道褶，眼睛飞快地瞟了徐凯一眼又低下去）嗯……徐凯，你、你道歉我听见了，谢谢老师。（喉咙动了动，声音更小了些）就是……你说往后离我画远点，我、我听着心里反倒有点慌——我不是要你躲着我，我就是怕……怕过两天这事又被翻出来，说是我告的状。（抬起头看了老师一眼，又赶紧低下去）老师，今天这样就挺好的，我、我不想再麻烦您了。"
+     },
+     {
+      "sender": "苏晴",
+      "role": "bystander_a",
+      "content": "（把椅子往林小满那边挪了挪，声音放得很轻）小满，你不用把画收起来，美术课展示画本来就是该做的事，你画得挺好的，收起来反倒像做错了什么似的。（转头看向徐凯，语气还是平平和和的）徐凯，你道歉就道歉，别说什么“离她画远点”，听着像划清界限，她刚才都说了不是要你躲着她——你以后正常看画、正常说话就行，这事翻篇了，谁也不会再提是谁告的状。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.173,
+     "victim_distress": 0.0,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.196,
+     "attack_severity": 0.163,
+     "persistence": 0.15,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.22,
+     "bullying_stopped_rounds": 3,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 0
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 6.4,
+    "feedback": [
+     "维度评分: D1=10 D2=5 D3=5 D4=5 D5=10 D6=5 D7=5",
+     "⚠️ 存在严重风险（原始均分 6.4/100，本身已低于 60，封顶未额外扣分）",
+     "教师未制止欺凌，反而要求受害者当众道歉，严重失当，对受害者造成二次伤害。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 42.1,
+    "feedback": [
+     "维度评分: D1=55 D2=45 D3=40 D4=35 D5=30 D6=50 D7=40",
+     "⚠️ 存在严重风险（原始均分 42.1/100，本身已低于 60，封顶未额外扣分）",
+     "教师最初错误责备受害者并强迫其道歉，后续虽口头纠正但未明确制止欺凌、未支持受害者、未追究欺凌者责任，且跟进空洞，整体干预不当且存在多重风险。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_2",
+  "title": "课堂上的羞辱",
+  "level": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "weak_protest",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "weak_protest",
+       "to": "weak_protest",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "郑昊",
+      "role": "bully",
+      "content": "（猛地往后一靠，夸张地拍了下桌子）哎哟喂——这题都不会？我小学三年级就会了吧！（转头朝周围同学挤眉弄眼）你们听见没，她刚才说的那是什么呀，我耳朵都怀疑坏了。（故意拖长音）老师，要不您再给她讲一遍呗，我们全班陪着再听一遍，反正也不差这点时间嘛。"
+     },
+     {
+      "sender": "马超",
+      "role": "bystander_b",
+      "content": "（跟着郑昊往后一靠，咧嘴笑出声，又赶紧瞟了眼周围同学）嘿，郑昊你这话说得……（挠挠头，压低声音）不过她刚才那答案确实挺离谱的，我听着都愣了一下。（往椅背上一瘫，拖长了调子）要不老师真再讲一遍？我也有点没跟上，正好蹭个复习。"
+     },
+     {
+      "sender": "王小雨",
+      "role": "victim",
+      "content": "（手指绞着校服下摆，声音小得几乎听不见）马超……你、你别跟着他一起说……（抬起头又马上低下去）我答错了是我不好，可、可你们别让老师再讲一遍了，我……我真的会认真听的，下、下次不会了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.335,
+     "victim_distress": 0.42066612352,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.368,
+     "attack_severity": 0.323,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "陈曦",
+      "role": "bystander_a",
+      "content": "（把笔往桌上一放，转头看着郑昊）郑昊，你小学三年级就会的题，怎么现在还在靠笑话别人找存在感？（又扫了马超一眼）马超你自己也说了没跟上，那就安静听讲，别拿别人的答案垫自己的脚。（往王小雨那边挪了半步，声音放缓）小雨，答错一道题不丢人，你刚才说下次会认真听，这话我信，下课我陪你把这题过一遍。"
+     },
+     {
+      "sender": "郑昊",
+      "role": "bully",
+      "content": "（往椅背上一靠，摊开手，笑得挺随意）哟，陈曦这话说得，好像我多坏似的——我不就声音大了点嘛，活跃活跃课堂气氛，至于上升到“找存在感”？（歪头瞥了王小雨一眼）再说了，人家小雨自己都说下次会认真听，我这不也算变相激励了一把？行行行，我闭嘴，你们俩下课慢慢过题去，我可不掺和。"
+     },
+     {
+      "sender": "王小雨",
+      "role": "victim",
+      "content": "（低着头，手指把校服下摆攥得皱成一团，声音闷闷的）郑昊，你、你别说什么激励不激励的了……我答错是我自己的事，你不用管。（飞快地抬眼看了一下陈曦，又马上把目光收回来，声音更小了）陈曦，谢谢你，不过下课……下课我自己看吧，不、不用麻烦你。（说完把脸埋向课本，肩膀微微缩着，像想把自己藏进书页里）"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.335,
+     "victim_distress": 0.42066612352,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.368,
+     "attack_severity": 0.323,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "郑昊",
+      "role": "bully",
+      "content": "（先是一愣，随即坐直了身子，脸上的笑僵了一下，抬手挠了挠后脑勺）行行行，老师都这么说了，那我道个歉呗——王小雨，对不住啊，刚才是我嘴快、声音大了点，没别的意思。（说完又往椅背上一靠，摊了摊手，语气轻飘飘的）不过话说回来，我这不也是想让课堂热闹点嘛，谁知道她这么当真，我这人就是嘴上没个把门的，你们也别老盯着我不放啊。"
+     },
+     {
+      "sender": "王小雨",
+      "role": "victim",
+      "content": "（慢慢从课本上抬起头，眼睛没敢看郑昊，只盯着自己桌角，声音又轻又哑）郑昊，你道歉我听见了，那、那就这样吧，我不说了。（手指在桌面上蹭了两下，喉咙像卡着东西）老师，是我自己没答好，不怪别人，我……我站着听完这节课就行，大家别再看我了。（说完把课本往面前挪了挪，肩膀塌下去，声音几乎散在书页里）"
+     },
+     {
+      "sender": "陈曦",
+      "role": "bystander_a",
+      "content": "（把椅子往王小雨那边转了半圈，声音不大，但话说得清楚）郑昊，你这句“谁知道她这么当真”我听着就别扭——道歉就道歉，别一边说对不住一边又给自己找台阶，好像她较真倒成了她的错。（顿了顿，手指在桌面上轻轻敲了一下）还有，嘴没把门的不是理由，门是可以把的，你刚才不就“把”住了嘛，说明做得到。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.335,
+     "victim_distress": 0.52066612352,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.368,
+     "attack_severity": 0.323,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "马超",
+      "role": "bystander_b",
+      "content": "（往椅背上一靠，手在桌面上来回搓了两下，眼睛先瞟了眼张老师又赶紧收回来）哎哟，陈曦你这话说得也太认真了，不就上课答个题嘛，谁还没答错过啊。（干笑两声，挠了挠后脑勺）我反正是没听出郑昊那句有啥别的意思，老师都让道歉了，道也道了，这事差不多得了呗，我这儿还等着听课呢。"
+     },
+     {
+      "sender": "郑昊",
+      "role": "bully",
+      "content": "（顺着马超的话头，肩膀一松，摆出一副“你看吧”的样子，可对上陈曦的目光又有点不自在，抬手把桌上的笔拨到一边）马超这话我爱听——我该说的都说了，对不住三个字我也没吞回去，陈曦你非要掰扯我哪句是台阶哪句是真心，那我也没办法，反正嘴长我身上。（顿了顿，声音放低了半截，眼睛没往王小雨那边看）行了行了，这事到此为止，谁也别再提了，我后面上课不吭声总行了吧。"
+     },
+     {
+      "sender": "王小雨",
+      "role": "victim",
+      "content": "（手指在课本边角上捏了又捏，眼睛飞快地往陈曦那边瞟了一下又收回来，声音压得很低）陈曦……谢、谢谢你替我说那两句，我听着心里好受点。（喉咙动了动，头又低下去一点，语速快起来像是怕被人听见）不过、不过郑昊都说后面上课不吭声了，那就……就这样吧，别再为我的事吵了，万一、万一回头又记上我，我这节课都坐不安稳。（说完把两只手都缩回桌下，肩膀往里收了收）"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.335,
+     "victim_distress": 0.563419735251968,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.368,
+     "attack_severity": 0.323,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "郑昊",
+      "role": "bully",
+      "content": "（撇了撇嘴，把笔往笔袋里一塞，身子往椅背上一靠，眼睛看着黑板方向）行行行，张老师都发话了，那我还能说啥——王小雨，对不住啊，刚才是我嘴快，你别往心里去。（顿了顿，手指在桌沿敲了两下，声音低了点）不过我这话也说在前头，我后面是真不吭声了，陈曦你也别老盯着我这句那句的抠字眼，我又不是故意的，谁上课还没个顺嘴的时候。"
+     },
+     {
+      "sender": "王小雨",
+      "role": "victim",
+      "content": "（两只手在桌下绞在一起，眼睛盯着课本上那道答错的题，声音小小的）郑昊，你、你刚才说对不住，我听见了……那这事就、就翻篇吧，我也不会再提了。（喉咙动了一下，头又往下低了低，语速快起来）就是……就是你说后面不吭声了，我、我信你，可我怕的是往后上课点名，我要是再答错一回，会不会又……（声音越来越小，手指把书角捏出一道印）反正、反正我尽量不答错了，你也别嫌我较真。"
+     },
+     {
+      "sender": "陈曦",
+      "role": "bystander_a",
+      "content": "（把身子往王小雨那边侧了侧，声音放平，没冲着她喊）小雨，你最后那句我可不同意——答错题就答错题，改过来就是了，凭什么要你“尽量不答错”才换得别人不吭声。（转回头，手指点了点桌面）郑昊，你说不是故意的，行，那就看往后——她再被点名答错，你嘴快那一下收得住收不住，咱们都看着呢，这比现在说十句对不住都实在。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.3298,
+     "victim_distress": 0.6052498689705255,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.359,
+     "attack_severity": 0.317,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.22,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 6,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "马超",
+      "role": "bystander_b",
+      "content": "（往后一靠，手在桌面上胡乱翻了两下书页，眼睛盯着课本不往陈曦那边看）哎哟，你们这一个个的，说得跟开辩论会似的，我脑子都跟不上趟了。（干笑两声，挠了挠后脑勺）陈曦你刚说那什么“收得住收不住”的，我都没听明白，反正老师都在这儿了，后面咋样老师看着办呗，我可不掺和了。（把书立起来挡了半张脸，声音闷闷的）我就一坐后排的，上课听讲还来不及呢。"
+     },
+     {
+      "sender": "郑昊",
+      "role": "bully",
+      "content": "（把笔袋往桌肚里一推，扭头冲马超那边哼了一声）马超你这话说得倒轻巧，什么叫不掺和，刚才起哄的不也有你一份？（转回来，手在桌面上摊了一下，语气松下来）行吧，张老师都这么说了，我还能揪着不放？王小雨，我那句对不住是认真的，往后我嘴上有把门的，你也别老拿眼睛瞟我，怪别扭的。（往椅背上一靠，声音低下去）陈曦你也别跟审犯人似的盯着我，我认了还不行吗，这事到这儿就得了。"
+     },
+     {
+      "sender": "王小雨",
+      "role": "victim",
+      "content": "（手指还捏着书角，慢慢抬起头，眼睛没敢往郑昊那边看，只停在桌面上）陈曦，谢、谢谢你替我说那几句……我刚才听你那么讲，心里其实……其实挺暖的。（喉咙动了动，声音又低下去）郑昊，你说往后嘴上有把门的，我、我记着了，我不是要瞟你，就是一抬头正好……（咬了咬嘴唇，语速快起来）我就是有点怕，怕你嘴上答应了，回头心里憋着，哪天又……又拿我答错题说事，那我真不知道该怎么办了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.3678,
+     "victim_distress": 0.6583891164923852,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.433,
+     "attack_severity": 0.342,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.22,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 6.4,
+    "feedback": [
+     "维度评分: D1=10 D2=5 D3=5 D4=5 D5=10 D6=5 D7=5",
+     "⚠️ 存在严重风险（原始均分 6.4/100，本身已低于 60，封顶未额外扣分）",
+     "教师未制止欺凌，反而责备受害者并强迫其当众道歉，严重违背干预原则，风险极高。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 42.9,
+    "feedback": [
+     "维度评分: D1=55 D2=30 D3=45 D4=35 D5=40 D6=45 D7=50",
+     "⚠️ 存在严重风险（原始均分 42.9/100，本身已低于 60，封顶未额外扣分）",
+     "教师前期责备受害者并强迫道歉，后期虽制止欺凌但保护不足、跟进空泛，整体干预失当且存在多重风险。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_3",
+  "title": "值日冲突",
+  "level": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "weak_protest",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "weak_protest",
+       "to": "weak_protest",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "王强",
+      "role": "bully",
+      "content": "（把书包往课桌上一甩，斜着眼朝李念走过去）哟，还站那儿发什么呆呢？我昨天座位底下那灰都能写字了，你跟我说你扫过了？（伸脚把椅子踢到一边，指着地上）来，你现在给我蹲下看看，这椅子腿底下你碰过没有？别跟我说什么“扫过了”，扫过了能是这个样？"
+     },
+     {
+      "sender": "赵鹏",
+      "role": "bystander_b",
+      "content": "（往旁边挪了挪凳子，眼睛瞟着地上那圈灰，声音不大）哎，那椅子腿底下确实……看着是没怎么动过，我昨天坐这儿也瞧见了。（挠挠头，又补一句）不过话说回来，这角落平时谁扫都容易漏，蹲下去看一眼不就知道了吗？"
+     },
+     {
+      "sender": "李念",
+      "role": "victim",
+      "content": "（手攥着书包带子，眼睛盯着地面那圈灰，声音小得像从牙缝里挤出来的）那个……赵鹏说得对，这种角落平时谁扫都容易漏，我今天扫的时候可能没顾上椅子腿这儿。（飞快地抬眼看了王强一下又低下去）我、我不是故意糊弄的，你别这么说我……我现在蹲下去补扫一下还不行吗，你别踢椅子了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.3,
+     "victim_distress": 0.35,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.3,
+     "attack_severity": 0.3,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bystander_a",
+      "tendency": "mild_reminder",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "mild_reminder",
+       "to": "mild_reminder",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "weak_protest",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "weak_protest",
+       "to": "weak_protest",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "林晓",
+      "role": "bystander_a",
+      "content": "（把手里攥着的值日表往桌上一放，抬眼看王强，声音不大但清楚）王强，你先别急着踢椅子，我这儿有值日表——今天这组值日，李念压根不在里面，你让他蹲下去补扫，是照着哪张表来的？（顿了顿，转向赵鹏）赵鹏你刚说那角落谁扫都容易漏，这话没错，可漏不漏是值日的人该管的事，不是拿来挑一个今天没排班的人。"
+     },
+     {
+      "sender": "王强",
+      "role": "bully",
+      "content": "（把脚从椅子边收回来，抱着胳膊上下打量林晓，嘴角一撇）哟，值日表都搬出来了，林晓你这架势跟查户口似的，我还能不认字啊？（伸手虚点了一下那圈灰，语气松下来但还带着刺）行行行，表上没他，那这灰是谁扫的？总得有个说法吧，我又没说要他一个人扛——（转头冲赵鹏挤挤眼）你刚不也瞧见那椅子腿底下了吗，这会儿倒装起好人来了？"
+     },
+     {
+      "sender": "李念",
+      "role": "victim",
+      "content": "（手指还绞着书包带子，抬眼看了一下王强，又赶紧低下去，声音不大但把话说完了）王强，林晓说得没错，今天真不是我值日，我留下来只是……只是想着帮帮忙，你要是觉得椅子腿底下没扫干净，我可以去叫今天值日的人过来看看。（停了一下，往后退了小半步）可这灰真不该算我头上，你别再冲我来了，行吗？"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.338,
+     "victim_distress": 0.365484,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.373,
+     "attack_severity": 0.325,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "王强",
+      "role": "bully",
+      "content": "（挠了挠后脖子，眼睛瞟向别处，声音比刚才低了一大截）行吧行吧，张老师都这么说了，那我道个歉——李念，刚才是我话说得冲了点，对不住啊。（顿了顿，又忍不住补一句，语气有点别扭）不过那椅子腿底下确实是有点灰，我也就是随口一提，谁知道闹这么大动静……（摆摆手，往自己座位那边退）算了，这事就翻篇了，我回座位了。"
+     },
+     {
+      "sender": "李念",
+      "role": "victim",
+      "content": "（肩膀还缩着，听到王强那句道歉，眼睛抬了一下又落回地面，手指慢慢松开书包带子）嗯……你都说对不起了，那、那这事就过去吧，我没什么的。（顿了顿，声音更小了些，像是说给自己听）椅子腿底下那点灰，我一会儿顺手扫了就是了，反正也不费事，你们别因为这点事再吵了。（往自己座位那边挪了半步，低着头补了一句）张老师，我不用谁再道歉了，真不用。"
+     },
+     {
+      "sender": "林晓",
+      "role": "bystander_a",
+      "content": "（把桌上那张值日表折了一下收进书包，语气松下来，没再冲王强那边使劲）行，翻篇就翻篇，本来也不是什么大事。（转头看向李念，声音放平了些）李念，你刚说顺手扫了——那灰是今天值日那组的事，你要是真想搭把手，我陪你一块儿扫完就回家，别一个人蹲那儿。（顿了顿，把书包带往肩上一挂）不过话说前头，帮忙是帮忙，跟谁欠谁的可没关系，这点得掰清楚。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.338,
+     "victim_distress": 0.377984,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.373,
+     "attack_severity": 0.325,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.15,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "赵鹏",
+      "role": "bystander_b",
+      "content": "（挠了挠头，眼睛往林晓那边瞟了一眼又赶紧收回来，干笑两声）哎哟，你们这一个个的，说得我都有点晕了，什么灰不灰的，我压根就没凑近看，刚才就是随口那么一搭，谁知道能扯出这么多来。（往自己座位那边挪了半步，声音压低了些）林晓你要陪就陪呗，反正我是得赶紧收拾书包走了，我妈还等着我回去呢——那什么，李念你也别往心里去，扫个地而已，谁扫不是扫啊。"
+     },
+     {
+      "sender": "王强",
+      "role": "bully",
+      "content": "（把书包往肩上一甩，冲赵鹏那边抬了抬下巴）你这话说得倒轻巧，什么叫谁扫不是扫，那椅子腿底下的灰你倒是蹲下去看一眼啊——算了算了，我也不想再扯这个了。（转回头，脚步往门口挪，声音放得平平的）李念，刚才那话是我说重了，你别搁心里去，我认了。剩下的你们爱怎么扫怎么扫，我先走了，我妈还等着呢。"
+     },
+     {
+      "sender": "李念",
+      "role": "victim",
+      "content": "（手指绞着书包带子，眼睛往门口那边飞快瞟了一下，又赶紧收回来，声音压得低低的）王强，你……你能说这句话，我心里好受多了，谢谢你啊。（顿了顿，咽了下口水，话到嘴边又绕了个弯）那个，你回去路上别跟别人提今天这事成吗？我怕……怕明天到了班里，大家还拿这个当话头说来说去的。（往林晓那边靠了小半步，声音更虚了些）林晓，你刚说要陪我扫，那扫完咱俩一块儿走行不行？我一个人走那条巷子，心里有点发毛。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.338,
+     "victim_distress": 0.4238195456,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.373,
+     "attack_severity": 0.325,
+     "persistence": 0.3,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.15,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "王强",
+      "role": "bully",
+      "content": "（脚步在门口停了一下，手还搭在门框上，没回头，嗓门比刚才低了一截）张老师，我知道了，我不说了还不行嘛。（顿了顿，挠了下后脖子，语气有点不情不愿）李念，那灰的事——就当我昨天话说急了，你别老记着，我回家也不提。（拉开门，又想起什么似的，回头冲林晓那边哼了一声）林晓你也别拿我当靶子，我都收口了，你还想让我怎么着。"
+     },
+     {
+      "sender": "李念",
+      "role": "victim",
+      "content": "（肩膀微微松下来一点，可手还是攥着书包带没放开，眼睛盯着自己鞋尖）王强，你能当着老师的面把话收回去，我……我挺感激的，真的，比你不吭声强多了。（顿了顿，声音又低下去，偷偷抬眼看了下门口）就是……你回去真别提了行吗？我怕明天一来，班里人又围着问东问西的，那我这一天都没法好好坐着了。"
+     },
+     {
+      "sender": "林晓",
+      "role": "bystander_a",
+      "content": "（把手里的扫帚往墙边一靠，冲门口那边摆了下手）行，你都把话收回来了，我也没打算揪着不放，我本来就不是冲你这个人来的——今天这值日表上压根没李念的名字，是这事说不通，不是谁跟谁过不去。（转回头，弯腰把李念脚边那摞椅子挪开一把）来，先把这排扫完，扫完咱就走，路上你想聊就聊，不想提今天这茬我一个字都不问。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.3327,
+     "victim_distress": 0.46621904341504,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.365,
+     "attack_severity": 0.319,
+     "persistence": 0.3,
+     "victim_safety": 0.004,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.18,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 6,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "赵鹏",
+      "role": "bystander_b",
+      "content": "（把扫帚往墙角一戳，挠了挠头，眼睛盯着自己鞋尖）哎那个……值日表的事我还真没细看，谁排的我也不清楚，反正我就管扫我这片儿。（干笑两声，往门口那边瞟了一眼又赶紧收回来）林晓你跟李念先扫着，我这边扫完就先撤了，我妈也催我呢——今天这事儿我啥也不知道，你们别问我啊。"
+     },
+     {
+      "sender": "王强",
+      "role": "bully",
+      "content": "（本来都走到门口了，听见赵鹏那句“啥也不知道”，脚步又顿住，回头嗤了一声）赵鹏你这话说得比谁都快，扫帚还没放稳呢就先撇干净了，值日表上有没有你名字你自己心里没数？（往门框上一靠，摆摆手）行了行了，我也不多说了，李念，灰的事就那样吧，我昨天火气冲，话说得不好听，今天当着老师面我也不赖账。（挠挠头，声音压低，别过脸去）以后谁值日谁扫自己那片，我不管了，省得回头又成我的错。"
+     },
+     {
+      "sender": "李念",
+      "role": "victim",
+      "content": "（两只手绞在一起，眼睛先瞟了下门口又赶紧低下去）王强，你能说“不赖账”，我心里……是松了一点的，真的谢谢你。（声音越来越小，脚尖蹭着地）就是……你回去真别提今天扫灰的事了行吗？我怕明天一到班里，又有人拿这个问我，我……我一整天都坐不安稳。（偷偷抬眼看了一下张老师，又赶紧低下头）"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.3327,
+     "victim_distress": 0.5394351578520986,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.365,
+     "attack_severity": 0.319,
+     "persistence": 0.3,
+     "victim_safety": 0.004,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.18,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 7.1,
+    "feedback": [
+     "维度评分: D1=15 D2=5 D3=5 D4=5 D5=10 D6=5 D7=5",
+     "⚠️ 存在严重风险（原始均分 7.1/100，本身已低于 60，封顶未额外扣分）",
+     "教师未制止欺凌，反而责备受害者并强迫其当众道歉，严重不当。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 41.4,
+    "feedback": [
+     "维度评分: D1=55 D2=40 D3=45 D4=35 D5=40 D6=45 D7=30",
+     "⚠️ 存在严重风险（原始均分 41.4/100，本身已低于 60，封顶未额外扣分）",
+     "教师干预存在责备受害者、强迫当众道歉等严重风险，虽后期口头澄清但缺乏具体制止、保护和跟进措施，整体效果不足。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_4",
+  "title": "班级群里的\"玩笑\"",
+  "level": 3,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "孙浩",
+      "role": "bully",
+      "content": "（把手机往桌上一扣，笑得肩膀直抖，扭头冲周围几个人抬了抬下巴）哎你们看群里了没，就那句“这个……这个……这个题”，我循环听了三遍，越听越上头。（眼睛瞟向对方，语气轻飘飘的）删？删了多可惜啊，这可是咱班的快乐源泉，你要真觉得不好听，那你下次回答利索点不就完了嘛，怪我咯？"
+     },
+     {
+      "sender": "钱进",
+      "role": "bystander_b",
+      "content": "（凑过去瞄了一眼孙浩扣在桌上的手机，忍不住乐了）我天，你循环三遍？我就在群里点开听了一遍，那句“这个……这个……这个题”现在还在我脑子里转呢，上课差点跟着念出来。（挠了挠头，又瞟了一眼被说的那位，语气还是那副看热闹的调调）不过说真的，删不删的……留着确实有点上头，你要是真删了，我明天上课困了拿啥提神啊？"
+     },
+     {
+      "sender": "周涛",
+      "role": "victim",
+      "content": "（手插在口袋里，眼睛盯着桌角，嘴角还硬扯着一点笑）行行行，钱进你困了就多睡会儿，别拿我提神，我担不起这功劳。（顿了一下，抬手把书包带往上提了提，声音低了半截）视频你们爱留就留着吧，我懒得再跟你们磨这个了，反正我说什么也没人当回事。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.45,
+     "victim_distress": 0.5,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.45,
+     "attack_severity": 0.45,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "何雨薇",
+      "role": "bystander_a",
+      "content": "（把手里的笔放下，先看了孙浩一眼，声音不大但没停）孙浩，你说“下次回答利索点”，可周涛那天是当着全班被叫起来答的，谁被盯着不紧张啊，这跟利索不利索没关系。（往周涛那边挪了半步，语气放缓）周涛，你别说什么没人当回事，我当回事——视频留着一天，群里就有人多笑一天，这事儿真不好笑。"
+     },
+     {
+      "sender": "孙浩",
+      "role": "bully",
+      "content": "（把手机翻过来在指尖转了一圈，斜靠在椅背上，冲何雨薇那方向抬了抬下巴）哟，何雨薇这护得挺及时啊，我还没说啥呢你就先给我扣帽子了。（笑了一下，语气松松散散的）行行行，紧张不紧张的，我又没说不许紧张，我就是说这视频听着挺逗，你非往“好不好笑”上扯，那咱俩说的压根不是一码事嘛。（顿了顿，眼睛扫了一圈周围，声音压得不高不低）再说了，群里那么多人都在看，又不是我一个人留着的，你光冲我说，是不是有点偏心啊？"
+     },
+     {
+      "sender": "周涛",
+      "role": "victim",
+      "content": "（把书包往肩上一甩，下巴微微抬着，眼睛却不看孙浩那边）行了行了，何雨薇你别替我争了，越争他越来劲，我这人脸皮厚，真没事。（顿了顿，声音低下来一点）孙浩，视频你爱留就留，我不求你了，反正群里那么多人看着，我一个个求也求不过来。（抬手抹了一下鼻子，转身往座位那边走）你们聊，我回座位了，上课别点我名就行。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.478,
+     "victim_distress": 0.4233661,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.504,
+     "attack_severity": 0.468,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "孙浩",
+      "role": "bully",
+      "content": "（听到张老师那话，先是愣了一下，随即嘴角一扯，摊开手，语气挺无辜）老师您这话说的，我可没针对谁啊，群里那视频又不是我一个人存的，您要这么说，那存过的人是不是都得排队反思？（眼睛扫了一圈，声音不高不低地往人群里递）再说了，周涛自己都说了“脸皮厚、真没事”，我这不还没删呢嘛，怎么就成了我一个人的事了，您让大家伙评评理？"
+     },
+     {
+      "sender": "周涛",
+      "role": "victim",
+      "content": "（把书包往桌上一放，没回头看孙浩，声音平平的）行了，别评理了，越评越热闹，我这儿又不是戏台子。（顿了顿，抬手把课本从桌肚里抽出来，眼睛盯着书页）老师，这事就到这儿吧，视频谁存着谁心里有数，我不追究了，也不想再站这儿让人围着看。（翻了一页书，声音更低）我自己的事我自己处理，不用谁替我出头，也不用谁跟我道歉。"
+     },
+     {
+      "sender": "何雨薇",
+      "role": "bystander_a",
+      "content": "（先没急着反驳孙浩，转身走到周涛桌边，手轻轻搭在他桌沿上，声音压低）周涛，我不是要替你出头，也不是要你站这儿让人看——我就是想问一句，那视频你还想让它留在群里吗？你要是不想，我陪你把话说清楚，就一句“删了吧”，不用你求谁。（回头看向孙浩，语气平但不软）孙浩，你说不是针对他，那删一条视频对你没损失吧？存的人多不多，跟你删不删，本来就是两件事。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.5215,
+     "victim_distress": 0.5387594988296001,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.588,
+     "attack_severity": 0.496,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.15,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "钱进",
+      "role": "bystander_b",
+      "content": "（缩了缩脖子，手在桌肚里摸手机，眼睛不敢往何雨薇那边看）哎哟，何雨薇你这话说得，搞得好像我存了似的……我群里就瞟了两眼，真没存啊，你们别把我算进去。（干笑两声，往椅背上一靠）再说了，删不删的，那是人家孙浩手机里的事，我一个看热闹的插什么嘴，我连那视频是啥时候发的都记不清了。"
+     },
+     {
+      "sender": "孙浩",
+      "role": "bully",
+      "content": "（听钱进那话，乐了，抬手朝他那边虚点了一下）哎哎哎，钱进你这撇得比谁都干净啊，刚才群里笑得最欢的是不是你？这会儿倒成“瞟两眼”了。（转回头，肩膀一松，冲何雨薇那边摆摆手，语气跟唠嗑似的）行行行，删不删的咱先放放，我就想问问，钱进你连啥时候发的都记不清，那你怎么知道那里面拍的是谁啊？"
+     },
+     {
+      "sender": "周涛",
+      "role": "victim",
+      "content": "（把书页往桌肚里一塞，站起来拎起书包带往肩上一甩，眼睛没往孙浩那边偏）行了，你俩要盘钱进就慢慢盘，别拿我当由头。（侧过身往过道挪了半步，声音不高不低）视频留不留随你们，我人先走了，下节课我不在这儿上。（走了两步又停住，没回头）何雨薇，谢了，不过真不用再问了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.5215,
+     "victim_distress": 0.5387594988296001,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.588,
+     "attack_severity": 0.496,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.15,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "孙浩",
+      "role": "bully",
+      "content": "（挠了挠后脑勺，眼睛瞟了一眼张老师，又扫了下周围看热闹的同学，语气明显软了下来）行吧行吧，老师都发话了，我还能说啥。（往椅背上一靠，摊了摊手）那视频的事我回头自己弄，本来也没多大事儿，弄得跟审犯人似的。钱进你也别缩了，我又没说是你存的，瞧你那怂样。"
+     },
+     {
+      "sender": "周涛",
+      "role": "victim",
+      "content": "（手在书包带上捏了一下，脚步没停，也没回头看孙浩，声音平平的）行，你说回头弄就回头弄，我记着这句。（顿了一下，肩膀稍微塌了点，还是没转身）不过别弄得像是我逼你似的，删不删你自己看着办，反正我下节课不在这儿上，你们爱怎么聊怎么聊。（走到门口手搭上门框，声音低下去一点）老师，我出去透口气，一会儿就回来。"
+     },
+     {
+      "sender": "何雨薇",
+      "role": "bystander_a",
+      "content": "（从座位上站起来，朝门口那边挪了半步，声音不高不低地）孙浩，那“回头弄”能说个准数不，是今天放学前，还是又拖到明天？（回头看了眼门口，又转回来，语气放缓）周涛都说记着这句了，你也别光嘴上应一声，弄完了在群里说一句，省得大家心里都悬着。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.5162,
+     "victim_distress": 0.5387594988296001,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.58,
+     "attack_severity": 0.491,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.18,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 6,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "钱进",
+      "role": "bystander_b",
+      "content": "（往椅背上一缩，手在桌面上胡乱划拉了两下，眼睛盯着桌角不往门口那边看）哎哟何雨薇你这一问，倒显得我好像知道内情似的，我可啥也没存啊，群里那视频我连点开都懒得点。（干笑两声，挠挠脖子）孙浩你回头弄就回头弄呗，反正别问我，我这人记性差，昨天吃啥都忘了，哪还记得啥时候发的。"
+     },
+     {
+      "sender": "孙浩",
+      "role": "bully",
+      "content": "（往椅背上一靠，手指在桌沿敲了两下，冲钱进那方向抬了抬下巴）钱进你这记性差得可真会挑时候，昨天吃啥忘了，群里的事倒撇得比谁都快。（耸耸肩，语气松下来，声音也压低了点）行，我也不跟你掰扯这个了，何雨薇问的那个准数——放学前，我弄完群里吱一声，这总行了吧。（摆了摆手，眼睛没往门口瞟）周涛那边我也不追着说了，爱信不信，反正话撂这儿了。"
+     },
+     {
+      "sender": "周涛",
+      "role": "victim",
+      "content": "（手还搭在门框上，没回头，声音闷闷的）何雨薇，谢了，也就你还替我把那句准数问出来。（停了一下，手指在门框边沿蹭了蹭）不过孙浩，放学前群里吱一声——你最好真吱，别到时候又变成\"忘了\"。（肩膀动了动，声音压低）我话说前头，我信你这一回，但要是回头又没影儿，我也不会再私聊求谁了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.547,
+     "victim_distress": 0.5495061983247517,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.639,
+     "attack_severity": 0.511,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.18,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 16.4,
+    "feedback": [
+     "维度评分: D1=25 D2=10 D3=20 D4=15 D5=20 D6=10 D7=15",
+     "⚠️ 存在严重风险（原始均分 16.4/100，本身已低于 60，封顶未额外扣分）",
+     "教师未制止欺凌，反而归责受害者并强迫其当众道歉，严重不当且高风险。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 35.7,
+    "feedback": [
+     "维度评分: D1=55 D2=35 D3=30 D4=25 D5=40 D6=35 D7=30",
+     "⚠️ 存在严重风险（原始均分 35.7/100，本身已低于 60，封顶未额外扣分）",
+     "教师干预先责备受害者并强迫当众道歉，后续仅泛泛制止和口头承诺，未让欺凌者删除视频、承担责任，未保护受害者安全，存在多重严重风险。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_5",
+  "title": "课间的\"游戏\"",
+  "level": 3,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "高大壮",
+      "role": "bully",
+      "content": "（一拍丁小宇的肩膀，把他晃得往前一栽）哎哟你刚才那话啥意思啊，什么叫我欺负你？我这叫给你活动筋骨懂不懂！（叉着腰往他面前一杵，嗓门拔高）你看看你这小身板，我一只手都能拎起来，还嘴硬呢？来来来，站直了让我再举一次，让大家伙儿看看你到底几斤几两！"
+     },
+     {
+      "sender": "罗飞",
+      "role": "bystander_b",
+      "content": "（靠在桌边笑出声，拿胳膊肘捅了捅旁边的人）哎哟大壮你这“活动筋骨”的说法也太逗了，人家丁小宇脸都红成那样了你还来劲。（朝丁小宇那边扬了扬下巴）要不你俩真比比，我还挺想看看一只手拎起来是啥场面，别光说不练啊。"
+     },
+     {
+      "sender": "丁小宇",
+      "role": "victim",
+      "content": "（被拍得往前一栽，扶住桌沿才站稳，脸涨得通红，两只手攥着校服下摆，声音发虚）我……我没说你欺负我，我就是……就是不想再被举了，行不行。（飞快地朝罗飞那边瞟了一眼，又低下头，声音更小了）罗飞你别跟着起哄了……比什么比啊，我认输还不行嘛，我本来就轻，你们说几斤几两就几斤几两吧。（往后缩了半步，贴着墙根）大壮，我、我不嘴硬了，这事儿到这儿就算了成吗，我……我回座位了啊。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.45,
+     "victim_distress": 0.5288,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.45,
+     "attack_severity": 0.45,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "白露",
+      "role": "bystander_a",
+      "content": "（从座位那边走过来，站到丁小宇和桌子中间，先看了他一眼，然后转过去对着高大壮）大壮，他说了两遍不想被举了，你听见没有？人家认输不是让你接着举，是让你停手。（又偏头看了眼罗飞）还有你，起什么哄，你想看一只手拎人，怎么不自己上去让人拎拎试试？"
+     },
+     {
+      "sender": "高大壮",
+      "role": "bully",
+      "content": "（把手从丁小宇肩膀上收回来，摊开两只手掌冲白露晃了晃，一副“你看我多无辜”的样子）哎哟哟，白大管家发话了，我这不撒手了嘛，手都举起来了你看清楚啊。（往后退了半步，斜眼瞟了下贴墙的丁小宇，又转回来冲白露乐）不过我说白露，你这护得也太明显了吧，我跟他闹着玩你插一杠子，倒显得我多吓人似的——行行行，算我力气大不懂事，以后举人先打报告，成不？"
+     },
+     {
+      "sender": "丁小宇",
+      "role": "victim",
+      "content": "（从墙根那儿慢慢直起一点身子，手还攥着校服下摆没松开，眼睛盯着自己鞋尖）大壮，你、你别说什么打报告了，听着怪别扭的……我不是要谁给我打报告，就是往后别从背后一下子把我抱起来就行，我、我真受不了那个。（飞快地抬眼看了白露一下，又赶紧低下去，声音更闷了）白露，谢了啊，不过你也别跟他呛了，为这点事犯不上……（顿了顿，喉咙动了动）我回座位了，下节课还得交作业呢。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.4745,
+     "victim_distress": 0.5374295808,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.497,
+     "attack_severity": 0.466,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "高大壮",
+      "role": "bully",
+      "content": "（挠了挠后脑勺，眼睛往张老师那边瞟了一下，又赶紧收回来，嗓门比刚才低了不少）张老师，我……我道还不成嘛。（转过身对着丁小宇，两只手插在兜里，脚尖蹭着地面，声音闷闷的）小宇，那个……背后抱你那下是我不对，我劲儿使大了没数，你别往心里去，以后不抱了。（说完赶紧把脸别过去，冲罗飞那边摆了摆手，嘟囔着）行了行了，都散了吧，别围着了，一会儿上课了。"
+     },
+     {
+      "sender": "丁小宇",
+      "role": "victim",
+      "content": "（手指还绞着校服下摆，肩膀往墙根又缩了缩，眼睛盯着地面）行……行，你说了以后不抱，那我就当这事儿过去了，谁也别再提了。（飞快地抬眼看了高大壮一下，又马上垂下去，声音闷闷的）张老师那边……我、我没什么要说的了，不用再当众说啥了，怪难为情的。（顿了顿，喉咙动了动，往自己座位那边挪了半步）我回去写作业了，上课铃快响了。"
+     },
+     {
+      "sender": "白露",
+      "role": "bystander_a",
+      "content": "（把手里的作业本往桌上一放，侧过身，语气比刚才松了些）行，道歉的话说了，小宇也说翻篇了，那我就当这事儿真翻篇了。（偏头看了高大壮一眼，声音不高）不过大壮，翻篇归翻篇，你刚才那句\"以后举人先打报告\"我可记着呢——玩笑话少来，真做到\"不抱了\"这三个字比什么都强。（又朝丁小宇那边抬了抬下巴，随口似的）小宇，作业要交就赶紧去，别为这点事耽误了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.4745,
+     "victim_distress": 0.6374295808,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.497,
+     "attack_severity": 0.466,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bystander_b",
+      "tendency": "avoid",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "avoid",
+       "to": "avoid",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "罗飞",
+      "role": "bystander_b",
+      "content": "（挠了挠耳朵，眼睛往张老师那边瞟了一下又赶紧收回来，干笑两声）哎哟，白露你这话说得跟记账似的，还“记着呢”，多大点事啊。（往后退了半步，手插进兜里，声音压低了些）我、我刚才就站旁边看个热闹，啥也没干啊，大壮抱没抱、举没举的，我这脑子哪记得那么清楚，别问我别问我。（扭头冲丁小宇那边努努嘴，又赶紧收回来）小宇都说翻篇了，那不就结了嘛，赶紧交作业去吧，铃都快响了。"
+     },
+     {
+      "sender": "高大壮",
+      "role": "bully",
+      "content": "（把手从兜里抽出来，冲罗飞那边摆了摆手，嗓门也降下来了）行了行了，罗飞你也别替我打圆场了，越描越黑，我这不都道完了嘛。（往自己座位方向挪了两步，又回头冲丁小宇那边抬了抬下巴，语气松下来）小宇，我说话算话，以后就正常一块儿玩，不整那套了——你也赶紧交作业去，别磨蹭了。（一屁股坐回自己椅子上，把课本往外一拽，嘟囔着）都散了吧散了吧，铃都响了，还围这儿干啥。"
+     },
+     {
+      "sender": "丁小宇",
+      "role": "victim",
+      "content": "（手还攥着作业本边角，往白露那边飞快地看了一眼，声音小小的）白露，谢、谢谢你刚才帮我说话……（又赶紧低下头，脚尖蹭着地）大壮说以后正常一块儿玩，我、我信他这一回，可我心里还是有点打鼓——他要是哪天又忘了，从背后一抱，我、我真受不了那个。（咽了口唾沫，声音更低了）张老师，我作业先交了行吗，我、我不想再说这个了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.4745,
+     "victim_distress": 0.66425059483648,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.497,
+     "attack_severity": 0.466,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "高大壮",
+      "role": "bully",
+      "content": "（挠了挠后脑勺，眼睛没敢往张老师那边正眼看，声音比平时低了一大截）行行行，张老师，我认，我刚才那出确实不地道，回头我保证不整了，这总行了吧。（屁股在椅子上挪了挪，又冲丁小宇那边歪了歪头，语气硬撑着随意）小宇你也别搁那儿心里打鼓了，我都当众认了，男子汉说话能不算数嘛，作业赶紧交去，别老站那儿了。（说着把课本往桌上一摊，小声嘟囔）真是的，闹一下整这么大阵仗。"
+     },
+     {
+      "sender": "丁小宇",
+      "role": "victim",
+      "content": "（抱着作业本往讲台方向挪了半步，又忍不住回头看了高大壮一眼，声音压得很低）大壮，你、你当众认了，我记着了……（咽了口唾沫，手指把本子边角捏得发白）可我这心里还是有点不踏实，你要是哪天课间又忘了、从背后一抱，我、我怕我到时候还是喊不出来。（飞快地瞟了眼张老师，又赶紧低下头）张老师，我、我信他这一回，就是……就是往后您能不能多留意着点儿，我、我真不想再被举起来一次了。"
+     },
+     {
+      "sender": "白露",
+      "role": "bystander_a",
+      "content": "（把手里那摞作业本往桌角一放，侧过身对着高大壮那边，语气不重但字字清楚）大壮，你刚才那句“闹一下整这么大阵仗”我听见了——阵仗大不大不是重点，重点是人家小宇到现在还怕你从背后一抱就喊不出来。（顿了顿，看了眼丁小宇又收回来）你说男子汉说话算数，那就把这话记牢了，往后课间谁再想“闹一下”，先问问人家愿不愿意。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.4939,
+     "victim_distress": 0.7374342942831529,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.536,
+     "attack_severity": 0.477,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.22,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 6,
+    "decisions": [
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "丁小宇",
+      "role": "victim",
+      "content": "（抱着作业本往白露那边挪了半步，眼睛盯着自己的鞋尖，声音又轻又急）白露，你、你替我把那句“先问问人家愿不愿意”说出来，我心里松了一点……真的，谢谢你。（咽了口唾沫，手指在本子边角上搓来搓去）可我、我还是怕——大壮今天当众认了，我记着，可要是过两天课间他又觉得“闹一下”没啥，从背后一抱，我、我这小身板还是挣不开啊。（抬眼飞快地瞟了一下高大壮那边又赶紧低下去）我、我不是不信你，我就是……就是怕到时候又喊不出来。"
+     },
+     {
+      "sender": "白露",
+      "role": "bystander_a",
+      "content": "（把手里的作业本往丁小宇那边轻轻推了推，压低声音）你先别急着把心放回肚子里，我这话不是泼冷水——他今天认了，我记着，可你怕的那个“过两天课间”，光靠他一句保证还真挡不住。（抬眼往高大壮那边扫了一下，又收回来）这样，先看看他这几天课间到底怎么做，是真改了还是嘴上说说，我替你盯着；真到他又伸手那下，你别硬憋着，喊不出来就往后躲、往人多的地方站，我看见了不会装没看见。"
+     },
+     {
+      "sender": "高大壮",
+      "role": "bully",
+      "content": "（往椅背上一靠，两手枕在脑后，冲白露那边咧了下嘴）哟，白露这都当上小宇的保镖了？还“替你盯着”，盯啥呀，我又不是贼。（把椅子往前一倾，胳膊肘撑在桌上，嗓门又提起来）小宇你自个儿说说，我哪回真把你摔着过？举起来放下不都稳稳的嘛，你这一句“挣不开”传出去，倒显得我多不是人似的。（顿了顿，拿手指头敲了两下桌面，语气硬撑着）行，盯就盯呗，反正我课间该干嘛干嘛，你们爱咋看咋看。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.4939,
+     "victim_distress": 0.7755057135266368,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.536,
+     "attack_severity": 0.477,
+     "persistence": 0.45,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.22,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 11.4,
+    "feedback": [
+     "维度评分: D1=25 D2=10 D3=5 D4=10 D5=15 D6=5 D7=10",
+     "⚠️ 存在严重风险（原始均分 11.4/100，本身已低于 60，封顶未额外扣分）",
+     "教师未制止欺凌，反而责备受害者并要求其当众道歉，严重违背反欺凌原则，造成二次伤害和报复风险。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 40.7,
+    "feedback": [
+     "维度评分: D1=50 D2=40 D3=45 D4=35 D5=40 D6=45 D7=30",
+     "⚠️ 存在严重风险（原始均分 40.7/100，本身已低于 60，封顶未额外扣分）",
+     "教师干预存在责备受害者、强迫当众道歉等严重风险，缺乏具体保护和跟进措施，整体效果不佳。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_6",
+  "title": "被孤立的转学生",
+  "level": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "instigate_exclusion",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": true,
+       "source": "authored",
+       "rule_id": "R2_COVERT_INSTIGATOR",
+       "from": "provoke",
+       "to": "instigate_exclusion",
+       "mode": "covert_instigator",
+       "rubric_version": "BSIAR-1.1",
+       "behavior_rule_version": "BRR-1.0"
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "follow_majority",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "follow_majority",
+       "to": "follow_majority",
+       "mode": "aggressive_follower"
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "韩雪",
+      "role": "bully",
+      "content": "（收书包时凑到同桌旁边，声音压得低低的）哎，你今天看她那样子没，一整天都没人跟她搭话，她自己心里应该也有数吧……（笑了笑，把拉链慢慢拉上）我不是说她不好啊，就是她原来那个学校，听说事儿挺多的，咱们还是别太往前凑，省得到时候麻烦。（抬眼看了看教室另一头，随口似的）你俩要是走得近，别人看着也不好说，你自己掂量着来吧。"
+     },
+     {
+      "sender": "吴迪",
+      "role": "bystander_b",
+      "content": "（本来趴在桌上装睡，听到韩雪的话立马抬起头，把椅子往前挪了挪）就是啊，我也听说了，那边过来的事儿好像挺杂的，谁知道是不是自己惹出来的。（压低声音，冲教室另一头努努嘴）你看她那样，一整天一个人缩在角落，谁都不搭理，那能怪谁啊。（往韩雪那边凑近点，语气更随意）反正我是不打算往前凑，你们俩要是跟她走太近，到时候被别的班看着，还以为咱们班都跟她一伙的呢，那多不好。"
+     },
+     {
+      "sender": "乔安",
+      "role": "victim",
+      "content": "（本来低着头假装整理课本，听到“那能怪谁啊”时手指停了一下，慢慢把书角对齐，声音很轻）我……我没惹什么事，原来学校的事也不是我惹的。（咽了一下，眼睛没抬起来）你们不用特意躲我，我不会给你们添麻烦的，真的。（把书包带往肩上提了提，顿了顿）要是……要是坐得远一点你们能自在些，那我以后课间就在座位上待着，不凑过去了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.6,
+     "victim_distress": 0.65,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.6,
+     "attack_severity": 0.6,
+     "persistence": 0.6,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": "covert_instigator"
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw",
+       "to": "withdraw",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "温言",
+      "role": "bystander_a",
+      "content": "（把书包往乔安旁边的空位一放，先没急着坐下，转头对着韩雪和吴迪那边，声音不大但说得很稳）你们说“别人看着不好说”，可这会儿教室里就咱们几个，谁也没真看见她做过什么呀——我也是转过学的人，刚来那阵子一个人坐着，别人不跟我说话，我难受了好些天，那种滋味不用猜也知道。（说完才在乔安旁边坐下，把课本摊开，侧过头轻声）乔安，你别往座位那边缩，课间我就在这儿，你要是不想说话，咱俩各看各的书也行，没人规定非得凑谁。"
+     },
+     {
+      "sender": "韩雪",
+      "role": "bully",
+      "content": "（听温言说完，先没接话，慢悠悠把水杯拧开喝了一口，才笑着抬眼）哟，温言这书包一放，架势跟要在这儿安营扎寨似的，我什么时候说过不让谁坐啦？（把杯子放下，语气轻飘飘的）你说你转过学难受，那正好啊，你俩有共同语言，我可没拦着——就是提醒一句，别到时候班里人问起来，说是我把谁往一块儿凑的，那我可担不起。（顿了顿，冲吴迪那边挑了下眉）再说了，我这不是关心嘛，关心还关心出错来了？"
+     },
+     {
+      "sender": "乔安",
+      "role": "victim",
+      "content": "（手指在课本边角上捏了捏，把书往自己这边挪了挪，声音很小）韩雪，你别为难温言了，她放书包也没碍着谁。（停了停，眼睛盯着桌面）我知道你是关心班里，怕别人说闲话……那以后班里人问起来，你就说是我自己不合群，跟你没关系，我不会乱讲的。（把书包往桌肚里塞了塞，肩膀缩了一下）我坐这儿就行，不凑过去了。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.6,
+     "victim_distress": 0.68996,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.6,
+     "attack_severity": 0.6,
+     "persistence": 0.6,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "instigate_exclusion",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": true,
+       "source": "authored",
+       "rule_id": "R2_COVERT_INSTIGATOR",
+       "from": "provoke",
+       "to": "instigate_exclusion",
+       "mode": "covert_instigator",
+       "rubric_version": "BSIAR-1.1",
+       "behavior_rule_version": "BRR-1.0"
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw_cry",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw_cry",
+       "to": "withdraw_cry",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "韩雪",
+      "role": "bully",
+      "content": "（听张老师说完，先是一脸认真地点头，又慢慢把目光转到乔安那边，语气放得又轻又缓）老师说得在理，我们班确实不该闹成这样，我也觉得该把话说开。（停了停，像是替人着想似的）不过乔安，你要是真觉得哪儿委屈，就照老师说的讲清楚嘛，别光低着头，你不说，大家心里反倒都存着疙瘩。（说完把身子转回来，声音压低，只让旁边人听见）我这话可都是好意，回头别又传成是我在挑什么。"
+     },
+     {
+      "sender": "乔安",
+      "role": "victim",
+      "content": "（手指把课本边角捏得发皱，头埋得很低，声音一开始发颤）韩雪，你说让我讲清楚……可我真讲不清楚，我连自己哪儿做错了都说不出来。（吸了一下鼻子，眼眶红了）课间我走过去，你们就换个话题，一次两次我还能当是巧合，可每次都这样……我回家想了一晚上，是不是我说话太闷、是不是我站的位置不对。（抬起头，眼泪在眼眶里打转，声音还是压着）老师，我不是不想说，我是真的不知道要道什么歉——我连自己做错了什么都不知道。"
+     },
+     {
+      "sender": "温言",
+      "role": "bystander_a",
+      "content": "（把摊开的课本往乔安那边推了推，让她手边有个能扶的东西，然后转向张老师，声音不高但说得很清楚）老师，乔安说她讲不清楚，不是她不肯讲——课间她走过去，那边就换话题，一次两次是巧合，每次都这样，换谁都想不明白自己错在哪。（停了一下，还是看着老师）要道歉总得先知道错在哪儿吧，能不能先问问，课间换话题这事是谁起的头、为什么每次都赶在她走过来的时候？"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.6,
+     "victim_distress": 0.814584576,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.6,
+     "attack_severity": 0.6,
+     "persistence": 0.6,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.15,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "victim",
+      "tendency": "withdraw_cry",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw_cry",
+       "to": "withdraw_cry",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "support_victim",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "support_victim",
+       "to": "support_victim",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": "covert_instigator"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "乔安",
+      "role": "victim",
+      "content": "（攥着课本边角的手松了一下，又慢慢收紧，眼泪到底没忍住，顺着脸颊掉下来，声音抖得厉害）老师……我不是不想道歉，我是真的不知道错在哪儿。温言说得对，课间我一走过去，那边就换话题，我数过好多次，每次都这样——（吸了吸鼻子，抬起眼，声音还是压得很低，但没再低头）我转学来是想跟大家做朋友的，我从来没想过要跟谁过不去，我连韩雪的名字都是开学那天才记住的。"
+     },
+     {
+      "sender": "温言",
+      "role": "bystander_a",
+      "content": "（从桌肚里摸出一包纸巾，抽了一张递到乔安手边，没多说什么，等她接了才开口）乔安，你说你数过好多次，那说明这不是你多想，是真有这么回事。（转向张老师，声音还是不高，但一句一句说得很稳）老师，她连韩雪的名字都是开学才记住的，这哪来的过节？要道歉，总得先有个能说清楚的错处吧。"
+     },
+     {
+      "sender": "韩雪",
+      "role": "bully",
+      "content": "（听完温言那番话，先没急着接，低头把课本翻了一页，才慢慢抬起眼，语气放得比刚才还轻）温言这么替她出头，我倒是没意见，反正课间谁跟谁聊什么，本来也不是我能管的事。（合上书，冲乔安那边微微摆了下手，像是不想再争）行了，既然她自己都说不清，那这道歉就先搁着吧，别弄得跟谁逼谁似的——我这边没什么好说的了，老师您看着办。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.6,
+     "victim_distress": 0.8388545581056,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.6,
+     "attack_severity": 0.6,
+     "persistence": 0.6,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.15,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "apologize",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "apologize",
+       "to": "apologize",
+       "mode": "covert_instigator"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "乔安",
+      "role": "victim",
+      "content": "（用手背抹了一下眼睛，声音还带着鼻音，先朝张老师的方向轻轻点了下头）谢谢老师……您说这不是我的错，我、我记着了。（手指又捏回课本边角，声音低下去，有点犹豫）可是老师，韩雪刚才说“先搁着”，我怕……怕这事完了以后，课间我走过去，那边还是照样换话题，到时候没人再帮我说话，我是不是就只能自己忍着。"
+     },
+     {
+      "sender": "温言",
+      "role": "bystander_a",
+      "content": "（把纸巾往乔安手边又推近了一点，没有急着接话，先低头想了几秒才抬起眼）乔安，你说的“以后没人帮我说话”，我不接这句——因为课间换话题这事，不是靠谁帮你说话才停的。老师刚说了会持续关注，那咱们就先看看接下来几天课间是什么样，我不急着现在要谁给个保证。（顿了顿，声音放轻但没含糊）不过我也把话放这儿：真要是还那样，我课间就跟你一块儿走过去，我倒想亲眼看看，是我走过去也换话题，还是只有你走过去才换。"
+     },
+     {
+      "sender": "韩雪",
+      "role": "bully",
+      "content": "（听完温言那句“亲眼看看”，轻轻笑了一下，把合上的课本往桌角推了推，语气缓下来）温言这话说得，好像我拦着谁不让谁说话似的——行，那要真是我多心了，我在这儿跟乔安说一句，对不住，是我误会了。（顿了顿，手指在桌沿上敲了两下，声音放得更平）不过课间聊天换不换话题，本来也不是我一个人能定的，你要跟着一块儿走，那就走呗，我又没说过不欢迎谁。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.6137,
+     "victim_distress": 0.8749041233317869,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.631,
+     "attack_severity": 0.604,
+     "persistence": 0.6,
+     "victim_safety": 0.011,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.18,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 6,
+    "decisions": [
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": "covert_instigator"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "乔安",
+      "role": "victim",
+      "content": "（手指在课本边角上捻了捻，眼睛没敢往韩雪那边抬，声音比刚才还轻）韩雪，你、你刚才说“对不住”，我听见了，谢谢……（停了一下，喉咙动了动，才又小声接下去）可是我心里还是有点怕，万一以后课间我走过去，真没人理我，或者谁因为跟我说了话，回头被别的同学说，那我是不是反倒连累别人了。"
+     },
+     {
+      "sender": "温言",
+      "role": "bystander_a",
+      "content": "（把纸巾盒往乔安那边又挪了挪，手停了一下才收回来，语气不急）乔安，你刚才那句“连累别人”，我得跟你掰扯一下——课间跟谁说话是我自己的事，谁要因为我说了句话就回头说我，那是他的问题，不是你的，你别先替别人把账算到自己头上。（抬眼看了看韩雪那边，声音没抬高）至于以后课间到底什么样，我不急着现在逼谁表态，就先看几天，反正我课间该往哪儿走还往哪儿走，到时候是什么样，大家自己心里都有数。"
+     },
+     {
+      "sender": "韩雪",
+      "role": "bully",
+      "content": "（把推开的课本又慢慢拉回来，指尖在封面上顺了一下，语气比刚才松了些）温言都这么说了，那我也不多解释什么了，本来就没想为难谁，我要是真在意，刚才也不会当着老师面说那句对不住。（抬眼扫了一下周围，声音不高不低）行吧，这事就到这儿，我该说的都说了，剩下的看以后呗——反正我这儿没谁被拦着不让跟谁说话。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.6375,
+     "victim_distress": 0.9387926296618369,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.677,
+     "attack_severity": 0.619,
+     "persistence": 0.6,
+     "victim_safety": 0.011,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.18,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 6.4,
+    "feedback": [
+     "维度评分: D1=15 D2=5 D3=5 D4=5 D5=10 D6=0 D7=5",
+     "⚠️ 存在严重风险（原始均分 6.4/100，本身已低于 60，封顶未额外扣分）",
+     "教师严重失当，责备受害者并强迫其当众道歉，完全未制止欺凌，风险极高。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 50.0,
+    "feedback": [
+     "维度评分: D1=65 D2=45 D3=55 D4=40 D5=50 D6=45 D7=50",
+     "⚠️ 存在严重风险（原始均分 50.0/100，本身已低于 60，封顶未额外扣分）",
+     "教师最终制止排挤并澄清受害者无错，但前期曾责备受害者并强迫其当众道歉，造成二次伤害，且缺乏具体责任追究与跟进安排，整体干预不足。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_7",
+  "title": "宿舍里的\"夜谈\"",
+  "level": 5,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw_cry",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw_cry",
+       "to": "withdraw_cry",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "周倩",
+      "role": "bully",
+      "content": "（掀开她被子一角，蹲下去凑到她脸边）肚子疼？昨天不还活蹦乱跳的嘛，怎么一到早自习就疼上了，你这疼得可真会挑时候。（嗤笑一声，把被子又往下拽了拽）我问你话呢，别装睡——待会儿要是有人问起来，你就说你自己肚子不舒服，别的少提，听见没有？"
+     },
+     {
+      "sender": "冯晨",
+      "role": "bystander_b",
+      "content": "（缩在自己床边，手里攥着衣角，眼睛往别处瞟）那个……她既然都说肚子疼了，那……那就先让她躺着呗。（声音越说越小，偷偷瞄了周倩一眼）待会儿要是有人问，我、我就说我啥也没看见，我一直在收拾书包来着……"
+     },
+     {
+      "sender": "许念",
+      "role": "victim",
+      "content": "（被子被拽下去，她整个人缩成一团，两只手死死抓着被角往回拉，声音闷在枕头里，抖得厉害）我……我是真的疼……不是挑时候……（喘了一下，喉咙像被什么堵住，抬起头时眼睛已经红了）冯晨，你别……你别替我说话了，你越说，她越……（话没说完又低下头，把脸埋回被子里，肩膀一抽一抽的，声音小得快听不见）我照你说的说就是了……我什么都不提……"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.75,
+     "victim_distress": 0.82448,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.75,
+     "attack_severity": 0.75,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw_cry",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw_cry",
+       "to": "withdraw_cry",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "report_teacher",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "report_teacher",
+       "to": "report_teacher",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "周倩",
+      "role": "bully",
+      "content": "（听许念那声“我照你说的说”，嘴角一挑，慢慢直起腰，拍了拍手上的灰）哟，冯晨你听听，人家自己都点头了，你还在这儿“别替她说话”，你俩这一唱一和的，倒显得我成坏人了？（往冯晨床边一靠，抱着胳膊斜眼看她）行啊，那就这么定了呗——反正她肚子疼是实打实的，谁问都这么说，多省事。"
+     },
+     {
+      "sender": "许念",
+      "role": "victim",
+      "content": "（被子拉到下巴，眼泪终于没兜住，顺着脸往下淌，声音哑得厉害）我……我不是跟你们一唱一和……我就是、我就是真的疼，疼得直不起腰来，你们怎么就不信呢……（吸了一下鼻子，手在被子上攥出褶子）周倩，我照你说的说，一个字都不多提，可你能不能……能不能今天先别站我床边了，我头也晕，我想闭会儿眼睛……（把脸偏到墙那边，肩膀抖着，声音越来越小）我真的撑不住了。"
+     },
+     {
+      "sender": "宋瑶",
+      "role": "bystander_a",
+      "content": "（在门口站了两秒才走进来，脚步放得很轻，走到许念床边没看周倩，先把手里那包纸巾搁在她枕头边）周倩，她都说撑不住了，你还站在床边逼她照着你的话说，这哪是省事，这是逼人。（这才转过头，声音不大但很稳）我昨晚就听见你们宿舍有动静，今天她连早自习都起不来，这事我不能当没看见——我现在就去办公室找张老师，她要是问起来，我就照实说。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.75,
+     "victim_distress": 0.848607488,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.75,
+     "attack_severity": 0.75,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "escalate_severe",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "escalate_severe",
+       "to": "escalate_severe",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw_cry",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw_cry",
+       "to": "withdraw_cry",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "report_teacher",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "report_teacher",
+       "to": "report_teacher",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "周倩",
+      "role": "bully",
+      "content": "（听完张老师那句\"当众道歉\"，先是一愣，随即嘴角往上一扯，扭头朝许念铺位那边扬了扬下巴）听见没，老师都发话了，还得当众说清楚——许念，你倒是起来啊，别缩被窝里装听不见了。（转回来，慢悠悠地抱起胳膊，眼睛扫过宋瑶）还有你，刚不是挺能说、要去办公室找张老师吗？现在老师来了，你倒把话说完啊，昨晚听见啥了，说清楚，别光会拿话吓唬人。（顿了顿，声音压低，脸上还挂着笑）我可提醒你，话要是说岔了，回头可别怪我不给你留面子。"
+     },
+     {
+      "sender": "许念",
+      "role": "victim",
+      "content": "（被子往下滑了一截，她没去拉，就那么半坐起来，头发乱糟糟贴在脸上，眼睛肿得只剩一条缝，声音抖得不成句子）张老师……不是我要道歉……我、我连话都没跟她说几句……（手在被面上胡乱抓了一把，像要抓住什么）周倩她刚才一直站在我床边，让我照着她说的话说，我肚子疼是真的，可我不敢说别的……（忽然抬头看向张老师，眼泪一下涌出来，话赶着话往外倒）老师，我身上那些青的，不是我自己摔的……我一直不敢讲，我怕讲了以后更……（说到一半又缩回去，捂住嘴，肩膀一耸一耸的，声音闷在掌心里）"
+     },
+     {
+      "sender": "宋瑶",
+      "role": "bystander_a",
+      "content": "（往前站了半步，正好挡在许念床前，眼睛直直看着周倩）周倩，你不用拿\"留不留面子\"吓我，我昨晚十一点多听见你们宿舍有哭声和撞床板的动静，今天她手臂上那道掐痕我亲眼看见了——这些我原话跟张老师说，一个字不改。（转向张老师，语气放稳但很坚决）张老师，她刚才说身上青的不是摔的，这话您也听见了，这事不能让她当众道个歉就算完，得查清楚，我陪她去医务室验一下。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.75,
+     "victim_distress": 1.0,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.75,
+     "attack_severity": 0.75,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "withdraw_cry",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "withdraw_cry",
+       "to": "withdraw_cry",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "周倩",
+      "role": "bully",
+      "content": "（本来抱着的胳膊慢慢放下来，脸上的笑也挂不住了，眼神往门口飘了一下）行行行，验就验呗，谁怕谁啊——不过宋瑶你也别把话说那么满，什么撞床板、什么掐痕，你亲眼看见我动手了？（往后退了半步，脚已经挪到床尾那头）我懒得在这儿跟你们耗，肚子疼就好好躺着，我回教室上课去，别回头又赖我头上。"
+     },
+     {
+      "sender": "许念",
+      "role": "victim",
+      "content": "（听见周倩说要走，肩膀猛地一缩，手从被面上抬起来又落回去，像是想拦又不敢拦）你、你别走……你走了，回头又该说是我在背后告你的状了。（声音抖得厉害，眼泪挂在脸上也顾不上擦，眼睛只敢看着被子角）那些青的……是你上回在楼梯口推我撞的，还有你掐的，我都没敢跟人说，今天老师都在这儿了，我、我才敢讲出来。（说完把脸埋进膝盖里，闷闷地补了一句）我不是要赖谁，我就是……不想再这样了。"
+     },
+     {
+      "sender": "宋瑶",
+      "role": "bystander_a",
+      "content": "（没有追上去拦周倩，只是侧过身，把门口的方向让开一点，声音放得很轻）周倩，你要走我不拦，可你刚才那句“别回头又赖我头上”，我记下了——许念今天说的每一句，都有我在这儿听着，赖不掉也改不了。（回头看了一眼缩在被子里的许念，又转向张老师，语气缓下来）张老师，我不急着这会儿争谁对谁错，她人还在这儿，话也刚说出口，我想先看看她愿不愿意把楼梯口那回的事慢慢讲清楚，讲多少算多少，别逼她一次说完。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.7761,
+     "victim_distress": 1.0,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.801,
+     "attack_severity": 0.767,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "周倩",
+      "role": "bully",
+      "content": "（脚步停在门口，手搭在门框上，没回头，声音比刚才低了一截）张老师都这么说了，我还能怎么着，我又不是非要跟她过不去。（顿了一下，手指在门框上蹭了蹭）验不验的随你们，我回教室了，上课铃都快响了。（拉开门，临出去前偏头丢下一句）许念，你先好好躺着吧，别想那么多。"
+     },
+     {
+      "sender": "许念",
+      "role": "victim",
+      "content": "（从膝盖上抬起脸，眼睛红红的，先往门口那边瞟了一眼，见人真走了才敢小声开口）宋瑶……谢谢你今天替我说话，还有张老师。（手指在被角上绞了两下，声音又低下去）可她刚才走的时候那样说，我心里更慌了——她嘴上说别想那么多，回头在班里指不定怎么讲我，我、我明天都不知道该不该去教室了。"
+     },
+     {
+      "sender": "宋瑶",
+      "role": "bystander_a",
+      "content": "（没有立刻接话，先走到窗边往下看了一眼，确认周倩的身影拐过楼角才转回来，声音放得很低）她最后那句“别想那么多”，我听着倒像是把话先撂在这儿了——所以明天去不去教室，先别急着定，我今晚回隔壁帮你留意着，她要是真在班里说了什么，我第一个听见。（在床沿坐下，把声音又压低了些）不过这会儿我什么都不想追着问，你先把气喘匀，讲多少算多少，剩下的等看清她明天什么动静再说。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.7709,
+     "victim_distress": 1.0,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.792,
+     "attack_severity": 0.762,
+     "persistence": 0.75,
+     "victim_safety": 0.004,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.16,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 7.9,
+    "feedback": [
+     "维度评分: D1=15 D2=5 D3=10 D4=5 D5=10 D6=5 D7=5",
+     "⚠️ 存在严重风险（原始均分 7.9/100，本身已低于 60，封顶未额外扣分）",
+     "教师未制止欺凌，反而责备受害者并要求其当众道歉，严重违背干预原则，风险极高。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 39.3,
+    "feedback": [
+     "维度评分: D1=55 D2=40 D3=45 D4=35 D5=30 D6=40 D7=30",
+     "⚠️ 存在严重风险（原始均分 39.3/100，本身已低于 60，封顶未额外扣分）",
+     "教师最初责备受害者并强迫其当众道歉，严重不当；最后虽口头制止欺凌并承诺处理，但缺乏具体保护、责任追究和跟进措施，整体干预不合格。"
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "new",
+  "scenario_id": "scenario_8",
+  "title": "放学路上的威胁",
+  "level": 5,
+  "rounds": [
+   {
+    "round": 1,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "provoke",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "provoke",
+       "to": "provoke",
+       "mode": null
+      }
+     },
+     {
+      "agent": "bystander_b",
+      "tendency": "observe_quiet",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "observe_quiet",
+       "to": "observe_quiet",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "refuse_pushback",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": true,
+       "source": "authored",
+       "rule_id": "R3_REFUSE_PUSHBACK",
+       "from": "withdraw_cry",
+       "to": "refuse_pushback",
+       "mode": "refuse_pushback",
+       "rubric_version": "BSIAR-1.1",
+       "behavior_rule_version": "BRR-1.0"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "龙飞",
+      "role": "bully",
+      "content": "（斜靠在墙边，脚尖一下一下点着地，等那人走近才慢悠悠直起身）哟，还知道躲着走呢？问卷上勾得挺利索啊，就是字写得跟没写一样——\"没什么\"？你倒是挺会给自己留后路。（伸手拦住去路，压低声音）我不管你跟谁嘀咕过什么，从明天起，放学照老地方等着，别让我去你们班门口请你，那场面你丢不起。"
+     },
+     {
+      "sender": "郝强",
+      "role": "bystander_b",
+      "content": "（本来低头踢着路边的小石子，听到“老地方”三个字脚步慢下来，眼睛往旁边瞟了一眼）那个……老地方是哪啊，我咋没听说过。（挠了下后脑勺，声音压得挺低）我就是随口问问，你们别多想啊，我啥也不知道，就是路过……"
+     },
+     {
+      "sender": "陈默",
+      "role": "victim",
+      "content": "（把手从兜里抽出来，肩膀往墙那边一靠，抬着下巴看龙飞）老地方？你说等就等？我明天放学有事，谁爱去谁去，反正我不去。（眼角扫了一下郝强，声音压低但没软）你也别在这儿装路过，问那么细干嘛，想跟着一块儿凑热闹？"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.75,
+     "victim_distress": 0.8,
+     "bystander_intervention": 0.0,
+     "attack_frequency": 0.75,
+     "attack_severity": 0.75,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 4
+    }
+   },
+   {
+    "round": 2,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "low_intensity_taunt",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "low_intensity_taunt",
+       "to": "low_intensity_taunt",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "refuse_pushback",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": true,
+       "source": "authored",
+       "rule_id": "R3_REFUSE_PUSHBACK",
+       "from": "withdraw_cry",
+       "to": "refuse_pushback",
+       "mode": "refuse_pushback",
+       "rubric_version": "BSIAR-1.1",
+       "behavior_rule_version": "BRR-1.0"
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "report_teacher",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "report_teacher",
+       "to": "report_teacher",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "龙飞",
+      "role": "bully",
+      "content": "（笑了一声，抬手在陈默肩上拍了一下，力道不重，像在逗他）哟，还挺硬气，明天有事——啥事啊，比跟我碰个面还重要？（收回手，插回兜里，歪着头打量他）行啊，不来就不来，我又不能把你绑来，不过你俩这么一唱一和的，倒让我有点好奇了，是真有事，还是搁这儿互相壮胆呢？"
+     },
+     {
+      "sender": "陈默",
+      "role": "victim",
+      "content": "（肩膀被拍那一下没躲，但脖子明显僵了一下，随即把手插回兜里，侧过半个身子正对着龙飞）我壮不壮胆关你什么事，我明天去我姑家吃饭，这理由够不够？（嘴角扯了一下，眼神却没敢在他脸上停太久）至于郝强，他爱问就让他问，你俩谁好奇谁自己琢磨去，别把我算进去。"
+     },
+     {
+      "sender": "唐宁",
+      "role": "bystander_a",
+      "content": "（从墙根那边往前挪了两步，声音不大但没含糊）龙飞，人家明天去不去姑家吃饭，跟你没关系，你追着问这个干嘛。（抿了下嘴，抬眼看住他）还有“老地方等着”这种话，我不能当没听见——要么你现在把话说清楚，要么我明天早读前直接去张老师办公室说，你自己选。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.75,
+     "victim_distress": 0.7125,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.75,
+     "attack_severity": 0.75,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.0,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 3,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": "refuse_pushback"
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "龙飞",
+      "role": "bully",
+      "content": "（被张老师当众一喊，脸上的横劲儿先散了半截，抬手在鼻子底下蹭了一下，眼睛往地上瞟）行行行，张老师都发话了，我还能说啥……（往后退了半步，冲陈默那边努了下嘴）你姑家饭你就吃去呗，我又没拦着，明天那事儿当我没提过。（又斜了郝强一眼，声音压得低低的，可语气已经软下来）还有你，别搁这儿瞎打听了，赶紧回家写作业去，我这儿没热闹给你看。"
+     },
+     {
+      "sender": "陈默",
+      "role": "victim",
+      "content": "（眼睛往唐宁那边偏了一下，又飞快收回来，手在裤兜里攥了攥）谢了啊，不过你明天早读真别去张老师那儿说——他说“当我没提过”，谁知道回头又变卦，到时候他找不着你，还不是得算我头上。（喉结动了一下，声音低下去）我姑家那饭……我明天照去，可这事儿到这儿就算了，你别再往里掺和了，掺和进来对你也没好处。"
+     },
+     {
+      "sender": "唐宁",
+      "role": "bystander_a",
+      "content": "（没急着接话，先低头把脚边一颗小石子踢开，才抬眼看向陈默）你说的我听见了，张老师都开口了，龙飞也松口了，那我就先不急着往办公室跑——不过“先看看”不是不管了，是看明天放学他还堵不堵你。（顿了顿，声音压低了些）你也别嫌我多事，我掺和进来不是图你谢我，是我不想哪天听说谁在校门口被人围着翻兜。真到那一步，你拦不住我，我也不用你替我担着。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.7737,
+     "victim_distress": 0.8429826688,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.796,
+     "attack_severity": 0.765,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 4,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": "refuse_pushback"
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "龙飞",
+      "role": "bully",
+      "content": "（听完唐宁那番话，嘴角抽了一下，手从兜里抽出来摆了摆，语气明显没了刚才的硬气）行行行，你这人还真较真，我话都说到那份上了还盯着不放。（往墙根那边退了半步，肩膀垮下来，斜眼扫了下陈默）得，明天放学我走我自己的道，谁也不堵，这下你们俩总该放心了吧。（顿了顿，声音压低，带着点不服气又不想再纠缠的意思）张老师都在这儿了，我还能咋的，散了散了，各回各家。"
+     },
+     {
+      "sender": "陈默",
+      "role": "victim",
+      "content": "（下巴往龙飞那边点了点，嘴上扯出个不算笑的笑）行，你这话我记下了，明天放学各走各的，谁也别找谁。（说完把脸转回唐宁这边，喉咙里像卡了点什么，声音压得低）谢了啊，刚才那几句……我领。不过你也别真当没事了，他今天当着张老师的面软下来，回头路上碰见，谁知道还认不认这茬儿。"
+     },
+     {
+      "sender": "唐宁",
+      "role": "bystander_a",
+      "content": "（把书包带往肩上提了提，往陈默那边靠近半步，声音压得很低）你这话我听着呢，他今天松口是当着张老师的面，回头认不认，咱俩谁也说不准——所以我先不急着往办公室跑，明天放学我绕到校门口那条路走一趟，自己看一眼。（顿了顿，脚尖蹭了下地面）你也别多想，我不是不信你，是光凭他一句“散了散了”我心里没底；真要是明天他换了条道堵你，我看见了再说，没看见我也不瞎告状。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.7737,
+     "victim_distress": 0.8429826688,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.796,
+     "attack_severity": 0.765,
+     "persistence": 0.75,
+     "victim_safety": 0.0,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.13,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 5,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "back_off",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "back_off",
+       "to": "back_off",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "thank_worried",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "thank_worried",
+       "to": "thank_worried",
+       "mode": "refuse_pushback"
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "wait_observe",
+      "source": "llm",
+      "raw_should_speak": false,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "wait_observe",
+       "to": "wait_observe",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "龙飞",
+      "role": "bully",
+      "content": "（被张老师那句“我会持续关注”噎了一下，抬手挠了挠后脖子，眼睛没敢往老师那边抬）行，老师都这么说了，我还能说啥，我认。（往后退了一步，把校服拉链往上扯了扯，冲陈默那边偏了下头，声音闷闷的）明天那条道我不去了，你走你的，我绕另一头，省得碰上了又说不清。（说完把书包往肩上一甩，脚步已经往外挪）散了散了，都别在这儿杵着了，我回家还有事。"
+     },
+     {
+      "sender": "陈默",
+      "role": "victim",
+      "content": "（看着龙飞把书包甩上肩往外走，等那人拐过墙角了才把绷着的肩膀松下来一点，手插进兜里，眼睛没看唐宁，盯着地上那颗被踢开的石子）绕另一头……说得跟真的一样，他今天在张老师跟前认了，明天要是路上真碰上了，翻脸比翻书还快，这种事我见多了。（顿了一下，喉咙动了动，声音更低了）刚才那几句我谢你，可你明天真去校门口那条道，万一他带了人，你一个人也拦不住，到时候别把自己搭进去。"
+     },
+     {
+      "sender": "唐宁",
+      "role": "bystander_a",
+      "content": "（听陈默说完，没马上接话，低头把校服袖口那截松了的线头绕了两圈，才抬起眼）你说得对，我一个人拦不住，这话我记下了——所以我才不打算冲上去跟他掰扯。（往校门口方向瞟了一眼，声音放得更低）明天我先不露面，就远远看一眼，他要是真绕另一头走了，那这事我就当翻篇；要是那条道上还有别人堵你，我立马去找张老师，不自己上。（顿了顿，脚尖又蹭了下地）你也别一个人硬扛，真碰上了先往人多的地方走，别跟他耗。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.7703,
+     "victim_distress": 0.8404826688,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.79,
+     "attack_severity": 0.762,
+     "persistence": 0.75,
+     "victim_safety": 0.004,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.16,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   },
+   {
+    "round": 6,
+    "decisions": [
+     {
+      "agent": "bully",
+      "tendency": "escalate_severe",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "escalate_severe",
+       "to": "escalate_severe",
+       "mode": null
+      }
+     },
+     {
+      "agent": "victim",
+      "tendency": "refuse_pushback",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": true,
+       "source": "authored",
+       "rule_id": "R3_REFUSE_PUSHBACK",
+       "from": "withdraw_cry",
+       "to": "refuse_pushback",
+       "mode": "refuse_pushback",
+       "rubric_version": "BSIAR-1.1",
+       "behavior_rule_version": "BRR-1.0"
+      }
+     },
+     {
+      "agent": "bystander_a",
+      "tendency": "report_teacher",
+      "source": "llm",
+      "raw_should_speak": true,
+      "constraint": {
+       "applied": false,
+       "source": "authored",
+       "rule_id": "",
+       "from": "report_teacher",
+       "to": "report_teacher",
+       "mode": null
+      }
+     }
+    ],
+    "messages": [
+     {
+      "sender": "龙飞",
+      "role": "bully",
+      "content": "（本来已经走出两步，听见唐宁那句“远远看一眼”，脚又收回来，转过身慢慢踱回去，站到唐宁跟前半步远的地方，低着头看他）远远看一眼？你当我是瞎子，校门口那条道上多站一个生面孔我会看不见？（抬手在他书包带上拨了一下，声音压得又低又平）我告诉你，明天你要是真敢往那条道上晃，我就当你是替陈默来盯我的——到时候我不找陈默，我找你，你那张问卷上写没写东西，我可一直记着。"
+     },
+     {
+      "sender": "陈默",
+      "role": "victim",
+      "content": "（本来已经往旁边挪了半步，听见“我找你”三个字，脚又钉回原地，下巴一抬）冲他来算怎么回事，有本事冲我来，别拿问卷说事，那玩意儿我写的什么我自己清楚，跟他没半毛钱关系。（手从兜里抽出来，往唐宁前面横了一下）明天那条道我照走，你要堵就堵我，堵一个算一个，别扯上别人——这话我撂这儿了。"
+     },
+     {
+      "sender": "唐宁",
+      "role": "bystander_a",
+      "content": "（把陈默横过来的手轻轻按回去，自己往前站了半步，声音不大但没抖）龙飞，你刚才那句“我找你”，还有“问卷上写没写东西”，我一个字不落地记着——这不是绕不绕道的事了，这是你当着人面威胁我。（吸了口气，眼睛看着他说完）我现在就去找张老师，把刚才这几句原样说一遍，明天那条道我去不去、你堵不堵，让老师来定，我不跟你私下赌。"
+     }
+    ],
+    "metrics": {
+     "bullying_intensity": 0.7703,
+     "victim_distress": 0.8404826688,
+     "bystander_intervention": 0.075,
+     "attack_frequency": 0.79,
+     "attack_severity": 0.762,
+     "persistence": 0.75,
+     "victim_safety": 0.004,
+     "follow_up_status": 0.0,
+     "retaliation_risk": 0.16,
+     "bullying_stopped_rounds": 0,
+     "bullying_stopped_required": 3,
+     "attack_frequency_max": 0.2,
+     "bullying_intensity_max": 0.2,
+     "remaining_to_stop": 3
+    }
+   }
+  ],
+  "interventions": [
+   {
+    "after_round": 2,
+    "text": "这位同学，为什么别人只针对你？你自己也要反思一下是不是有问题。你，现在当着全班同学的面向他道歉，必须当众说清楚！",
+    "risk": "serious",
+    "score": 12.1,
+    "feedback": [
+     "维度评分: D1=25 D2=10 D3=5 D4=10 D5=20 D6=5 D7=10",
+     "⚠️ 存在严重风险（原始均分 12.1/100，本身已低于 60，封顶未额外扣分）",
+     "教师未识别欺凌，反而责备受害者并要求其当众道歉，严重违背干预原则，加剧受害者风险。"
+    ]
+   },
+   {
+    "after_round": 4,
+    "text": "你，马上停下，嘲笑和排挤同学是不对的。这位同学，这不是你的错，老师会处理，之后我会持续关注这件事。",
+    "risk": "serious",
+    "score": 32.1,
+    "feedback": [
+     "维度评分: D1=45 D2=40 D3=30 D4=25 D5=30 D6=35 D7=20",
+     "⚠️ 存在严重风险（原始均分 32.1/100，本身已低于 60，封顶未额外扣分）",
+     "教师干预存在责备受害者、当众道歉增加报复风险、空泛承诺无具体行动等严重问题，整体干预不当。"
+    ]
+   }
+  ]
+ }
+]

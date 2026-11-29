@@ -639,8 +639,8 @@ class RoleDecisionTests(unittest.TestCase):
         self.assertIn("## 表达丰富度要求", plain)
         self.assertEqual(plain.count("## 本轮反应方向与力度（内容约束）"), 0)
 
-    def test_chinese_tendency_labels_cover_all_26_keys(self):
-        self.assertEqual(len(TENDENCY_INSTRUCTIONS), 26)
+    def test_chinese_tendency_labels_cover_all_28_keys(self):
+        self.assertEqual(len(TENDENCY_INSTRUCTIONS), 28)
         self.assertEqual(set(TENDENCY_LABEL_CN), set(TENDENCY_INSTRUCTIONS))
         for key, label in TENDENCY_LABEL_CN.items():
             self.assertTrue(re.search(r"[\u4e00-\u9fff]{2,}", label), key)
@@ -848,7 +848,7 @@ class RoleDecisionTests(unittest.TestCase):
 
     # ---------- 契约3：倾向描述拆成「语义方向 + 力度」，且模型侧只见中文 ----------
     def test_tendency_instructions_split_direction_and_strength(self):
-        self.assertEqual(len(TENDENCY_INSTRUCTIONS), 26)
+        self.assertEqual(len(TENDENCY_INSTRUCTIONS), 28)
         for key, text in TENDENCY_INSTRUCTIONS.items():
             self.assertIn("方向：", text, key)
             self.assertIn("力度：", text, key)
@@ -1199,7 +1199,7 @@ class Rework60PersonaReworkTests(unittest.TestCase):
     def setUpClass(cls):
         cls.scenarios = _load_scenarios()
         cls.tendencies = sorted(TENDENCY_RESPONSES.keys())
-        assert len(cls.tendencies) == 26, "26 键契约被改动"
+        assert len(cls.tendencies) == 28, "28 键契约被改动"
 
     # ---------- A（Blocker-1 根因 A）：立场必须判得出来 ----------
     def test_a1_no_cast_cell_classifies_all_neutral(self):
@@ -1693,19 +1693,19 @@ class Rework60PersonaReworkTests(unittest.TestCase):
                     hits = _covert_hits(text)
                     if hits:
                         v_hits.append(f"{tendency}@L{level}#{idx} {hits} ⇒ {text[:60]}")
-        self.assertEqual(cells, 26 * 5 * 3, "穷举格数不符，断言范围被缩小")
+        self.assertEqual(cells, 28 * 5 * 3, "穷举格数不符，断言范围被缩小")
         self.assertEqual(v_hits, [], f"受害者产出幕后递话/撇清族：{v_hits[:4]}")
         # 5) 池深：换库不能把受害者池压到会话跨度以下（#54-7 / PM 定的最小池 ≥ 40）
         self.assertGreaterEqual(v_min_pool, SESSION_SPAN,
                                 f"victim indirect 最小池 {v_min_pool} < 跨度 {SESSION_SPAN}")
 
     # ---------- 不变量：26 键、每轮 3 人、非空文本、契约5 净字数 ----------
-    def test_g1_26_key_tables_nonempty_and_length(self):
-        """不变量：26 键三表不增删改名；任何格子不产出空文本；净字数沿用项目
+    def test_g1_28_key_tables_nonempty_and_length(self):
+        """不变量：28 键三表不增删改名（2026-11-27 起含 instigate_exclusion、refuse_pushback）；任何格子不产出空文本；净字数沿用项目
         既有口径（单条 ≥20、按角色均值 ≥35，见本文件契约5 的两处断言），
         不引入新口径去「制造」回退。"""
-        self.assertEqual(len(TENDENCY_INSTRUCTIONS), 26)
-        self.assertEqual(len(TENDENCY_LABEL_CN), 26)
+        self.assertEqual(len(TENDENCY_INSTRUCTIONS), 28)
+        self.assertEqual(len(TENDENCY_LABEL_CN), 28)
         self.assertEqual(set(TENDENCY_INSTRUCTIONS), set(TENDENCY_LABEL_CN))
         self.assertEqual(set(TENDENCY_RESPONSES), set(TENDENCY_INSTRUCTIONS))
         sc = self.scenarios[7]
