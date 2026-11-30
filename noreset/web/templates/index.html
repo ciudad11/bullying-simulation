@@ -328,6 +328,69 @@
                                               placeholder="描述场景：时间、地点、人物、事件起因..."
                                               rows="3"></textarea>
                                 </div>
+                                <div class="rubric-profile-editor" id="rubric-profile-editor">
+                                    <div class="rubric-profile-heading">
+                                        <span>BSIAR A–E 画像</span>
+                                        <span id="rubric-profile-summary">请选择各维度等级</span>
+                                    </div>
+                                    <div class="rubric-profile-grid">
+                                        <div class="form-group">
+                                            <label for="rubric-A">A 欺凌行为严重度</label>
+                                            <select id="rubric-A" data-dimension="A">
+                                                <option value="">NR（信息不足）</option>
+                                                <option value="0">0 无侵害/一般玩笑</option>
+                                                <option value="1">1 偶尔嘲笑/轻度讽刺</option>
+                                                <option value="2">2 明确言语攻击/轻微推搡</option>
+                                                <option value="3">3 公开羞辱/明显威胁</option>
+                                                <option value="4">4 严重暴力/严重胁迫</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="rubric-B">B 重复与持续</label>
+                                            <select id="rubric-B" data-dimension="B">
+                                                <option value="">NR（信息不足）</option>
+                                                <option value="0">0 仅本次事件</option>
+                                                <option value="1">1 短时重复</option>
+                                                <option value="2">2 此前有过类似事件</option>
+                                                <option value="3">3 近期反复发生</option>
+                                                <option value="4">4 长期频繁发生</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="rubric-C">C 力量不平衡</label>
+                                            <select id="rubric-C" data-dimension="C">
+                                                <option value="">NR（信息不足）</option>
+                                                <option value="0">0 地位均等</option>
+                                                <option value="1">1 轻微优势</option>
+                                                <option value="2">2 可感知差距</option>
+                                                <option value="3">3 明显权力差距</option>
+                                                <option value="4">4 显著支配关系</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="rubric-D">D 受害者心理影响</label>
+                                            <select id="rubric-D" data-dimension="D">
+                                                <option value="">NR（信息不足）</option>
+                                                <option value="0">0 情绪稳定</option>
+                                                <option value="1">1 短暂难过</option>
+                                                <option value="2">2 明显委屈担忧</option>
+                                                <option value="3">3 持续恐惧退缩</option>
+                                                <option value="4">4 严重持续困扰</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="rubric-E">E 功能损害</label>
+                                            <select id="rubric-E" data-dimension="E">
+                                                <option value="">NR（信息不足）</option>
+                                                <option value="0">0 学习生活正常</option>
+                                                <option value="1">1 短暂注意力影响</option>
+                                                <option value="2">2 偶尔回避活动</option>
+                                                <option value="3">3 学习参与下降</option>
+                                                <option value="4">4 无法正常参与校园生活</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="scenario-status" id="scenario-tip">
                                     <span class="status-icon">💡</span>
                                     <span class="status-text">选择情境或创建新的会话情境</span>

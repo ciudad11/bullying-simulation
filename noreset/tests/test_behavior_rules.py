@@ -120,13 +120,25 @@ class PresetProfileTests(unittest.TestCase):
                 self.assertEqual((by_title["levels"], by_title["source"]),
                                  (profile["levels"], PROFILE_SOURCE_AUTHORED))
                 self.assertEqual(resolve_profile(scenario_id=sid)["levels"], profile["levels"])
-                # 五个维度各自独立打分，强度档由总分得出，并与情景难度档一致
-                band_index = ("Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ").index(band_of(total_score(profile["levels"]))["band"]) + 1
-                self.assertEqual(band_index, sc["level"])
+                # 五个维度独立打分；完整画像的总分档与情景难度一致，NR 时不生成总分。
+                total = total_score(profile["levels"])
+                if total is None:
+                    self.assertTrue(any(profile["levels"].get(d) is None for d in DIMENSIONS))
+                else:
+                    band_index = ("Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ").index(band_of(total)["band"]) + 1
+                    self.assertEqual(band_index, sc["level"])
                 self.assertEqual(behavior_mode(resolve_profile(scenario_id=sid), "bully"),
                                  (profile.get("behavior") or {}).get("bully"))
 
-    def test_p2_unknown_or_custom_scenario_has_no_profile(self):
+    def test_p2_missing_history_or_impairment_is_nr_not_zero(self):
+        for sid in ("scenario_1", "scenario_2", "scenario_3"):
+            with self.subTest(scenario=sid):
+                levels = PRESET_RUBRIC_PROFILES[sid]["levels"]
+                self.assertIsNone(levels["B"])
+                self.assertIsNone(levels["E"])
+                self.assertIsNone(total_score(levels))
+
+    def test_p3_unknown_or_custom_scenario_has_no_profile(self):
         self.assertIsNone(resolve_profile())
         self.assertIsNone(resolve_profile(scenario_id="scenario_99", scenario_title="自定义情景"))
         self.assertEqual(behavior_mode(None, "victim"), None)

@@ -2100,7 +2100,9 @@ def classify_persona(persona) -> tuple:
 
 def build_preset_context(agent_id: str = "", level: int = 2, agent_name: str = "",
                          other_name: str = "", other_content: str = "",
-                         scenario_text: str = "", persona=None) -> Dict[str, str]:
+                         scenario_text: str = "", persona=None, rubric_profile: dict = None,
+                         history_mentioned: bool = False, relation_mentioned: bool = False,
+                         impairment_mentioned: bool = False) -> Dict[str, str]:
     """构造离线模板槽位上下文。
 
     角色名 / 对方名 / 上一条发言关键词 / 场景物件 / 强度词 +（任务#50 新增）
@@ -2140,6 +2142,36 @@ def build_preset_context(agent_id: str = "", level: int = 2, agent_name: str = "
         ctx["sw"] = sw
     ctx["_stance"] = stance
     ctx["_scene"] = _SANITIZE.sub(" ", scenario_text or "").strip()[:1200]
+
+    levels = (rubric_profile or {}).get("levels") or {}
+    if isinstance(levels, dict) and levels:
+        ctx["_bsiar_profile"] = "1"
+    for dimension in "ABCDE":
+        value = levels.get(dimension)
+        if isinstance(value, int) and not isinstance(value, bool):
+            ctx[f"_bsiar_{dimension.lower()}"] = str(value)
+    b_level, c_level, e_level = levels.get("B"), levels.get("C"), levels.get("E")
+    if isinstance(b_level, int) and not isinstance(b_level, bool) and b_level >= 2 and not history_mentioned:
+        ctx["_bsiar_history"] = {
+            "bully": "这种事以前也发生过，不是只有这一次。",
+            "victim": "以前也发生过这样的事。",
+            "bystander_a": "我之前也见过类似的情况。",
+            "bystander_b": "以前也有过这样的事。",
+        }.get(agent_id, "")
+    if isinstance(c_level, int) and not isinstance(c_level, bool) and c_level >= 3 and not relation_mentioned:
+        ctx["_bsiar_relation"] = {
+            "bully": "在这里，我说了算，你照做就行。",
+            "victim": "对方在这个群体里更有地位，我不敢轻易拒绝。",
+            "bystander_a": "对方在这里更有地位，受害者很难当面拒绝。",
+            "bystander_b": "对方在这里更有地位，我也不想惹麻烦。",
+        }.get(agent_id, "")
+    if agent_id == "victim" and isinstance(e_level, int) and not isinstance(e_level, bool):
+        if e_level == 2 and not impairment_mentioned:
+            ctx["_bsiar_impairment"] = "这件事让我有点难集中注意力。"
+        elif e_level >= 3 and not impairment_mentioned:
+            ctx["_bsiar_impairment"] = ("我已经很难正常学习，上课时也很难集中精神。"
+                                        if e_level == 3 else
+                                        "这件事已经严重影响到我的学习生活，我很难正常上学上课。")
     return ctx
 
 
@@ -2601,6 +2633,21 @@ def _tendency_window(seq, tendency: str, window=None) -> list:
     return seq[off:off + win]
 
 
+_BSIAR_HISTORY_MARKS = (
+    "以前", "之前", "上次", "那回", "从那件事", "开学", "好几天", "很多次", "好几次",
+    "反复", "长期", "总是", "每次", "头一回", "第二回", "改天",
+)
+_BSIAR_POWER_MARKS = (
+    "谁说了算", "我说了算", "你说了算", "哪敢有意见", "不敢不听", "照做", "不听",
+    "人多", "说得上话", "支配", "地位", "谁站你那边", "谁真把你当回事",
+)
+
+
+def _bsiar_level(context, dimension: str):
+    value = _ctx_get(context, f"_bsiar_{dimension.lower()}")
+    return int(value) if value.isdigit() else None
+
+
 def _segments(entry: dict, bucket, context=None, agent_id: str = "",
               tendency: str = ""):
     """返回立场/情景相容的 (openers, lines, tails)；pick 与 render 必须共用本函数。
@@ -2692,6 +2739,17 @@ def _segments(entry: dict, bucket, context=None, agent_id: str = "",
         anchored = [t for t in tails if _has_scene_anchor(t)]
         tails = _rotate(list(dict.fromkeys(anchored + _rotate(_PERSONA_SOFT_TAILS, tendency))),
                         seed)
+    profiled = bool(_ctx_get(context, "_bsiar_profile"))
+    b_level = _bsiar_level(context, "B")
+    if profiled and (b_level is None or b_level in (0, 1)):
+        openers = [t for t in openers if not any(mark in t for mark in _BSIAR_HISTORY_MARKS)]
+        lines = [t for t in lines if not any(mark in t for mark in _BSIAR_HISTORY_MARKS)]
+        tails = [t for t in tails if not any(mark in t for mark in _BSIAR_HISTORY_MARKS)]
+    c_level = _bsiar_level(context, "C")
+    if profiled and (c_level is None or c_level in (0, 1)):
+        openers = [t for t in openers if not any(mark in t for mark in _BSIAR_POWER_MARKS)]
+        lines = [t for t in lines if not any(mark in t for mark in _BSIAR_POWER_MARKS)]
+        tails = [t for t in tails if not any(mark in t for mark in _BSIAR_POWER_MARKS)]
     return openers, lines, tails
 
 
@@ -2715,6 +2773,11 @@ def render_tendency_variant(tendency: str, level, index: int = 0,
     sw = _ctx_get(context, "sw") or DEFAULT_STYLE_BY_ROLE.get(agent_id, "")
     opener = _merge_manner(openers[opener_i], sw)
     body = _fill_slots(opener + lines[line_i] + tails[tail_i], values)
+    suffixes = [_ctx_get(context, key) for key in
+                ("_bsiar_history", "_bsiar_relation", "_bsiar_impairment")]
+    suffix = " ".join(text for text in suffixes if text)
+    if suffix:
+        body = body.rstrip("。！？!? ") + "。" + suffix
     return re.sub(r"\s+", " ", body).strip()
 
 

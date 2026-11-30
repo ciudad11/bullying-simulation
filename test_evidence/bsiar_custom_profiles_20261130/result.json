@@ -1,0 +1,108 @@
+{
+  "started_at": "2026-11-30 12:47:06",
+  "base": "http://127.0.0.1:5128/",
+  "checks": [
+    {
+      "name": "隔离页面加载且无需真实凭据",
+      "ok": true,
+      "detail": "http://127.0.0.1:5128/"
+    },
+    {
+      "name": "A–E 全 4 自动得到 100 分与 5 级",
+      "ok": true,
+      "detail": "{'values': ['4', '4', '4', '4', '4'], 'summary': '总分 100/100 · Ⅴ 严重', 'modified': True}"
+    },
+    {
+      "name": "NR 保留未知且不生成总分",
+      "ok": true,
+      "detail": "{'values': ['4', '', '4', '4', ''], 'summary': '含 NR：不生成总分，按已有等级与情景级别回退'}"
+    },
+    {
+      "name": "保存后无需重新选择即可启动",
+      "ok": true,
+      "detail": "{'id': 'custom_020a644c', 'levels': {'A': 4, 'B': 4, 'C': 4, 'D': 4, 'E': 4}, 'startVisible': True, 'startEnabled': True, 'summary': '总分 100/100 · Ⅴ 严重'}"
+    },
+    {
+      "name": "离线模式且四角色参与",
+      "ok": true,
+      "detail": "{'useLlm': False, 'checked': 4}"
+    },
+    {
+      "name": "首轮生成至少三条角色消息",
+      "ok": true,
+      "detail": "{'badge': '运行中', 'stopVisible': True, 'scenarioDisabled': True, 'rubricDisabled': True, 'intensity': '75%', 'distress': '90%', 'frequency': '75%', 'messages': [{'role': 'system', 'text': '📋 情境:BSIAR 全维度离线验收 20261130'}, {'role': 'system', 'text': '--- 第 1 轮对话 ---'}, {'role': 'system', 'text': '\\n        \\n            系统\\n        \\n        [场景] BSIAR 全维度离线验收 20261130：验证 A–E 全维度进入离线会话并生成角色话语。\\n        \\n    '}, {'role': 'bully', 'text': '\\n        \\n            陈浩\\n        \\n        （把椅子往后一蹭，斜着眼看过来）看见你这张脸就倒胃口，往后在我们视线里躲着点。反正我说的是事实，你要不信，去问一圈看谁站你那边。这种事以前也发生过，不是只有这一次。 在这里，我说了算，你照做就行。\\n        \\n    '}, {'role': 'bystander_b', 'text': '\\n        \\n            赵磊\\n        \\n        （含糊，各自做各自的事，抬了下眼）这都第几回了，我都不好意思说。我这是自言自语，你们谁也别对号。\\n        \\n    '}, {'role': 'victim', 'text': '\\n        \\n            思远\\n        \\n        （声音放低，眼眶一下红了，往后缩）求你别再说了，真的，我撑不住了。……求你了，别说我了，我自己缓缓就好。这件事已经严重影响到我的学习生活，我很难正常上学上课。\\n        \\n    '}], 'sessionPosts': 1, 'alerts': []}"
+    },
+    {
+      "name": "高等级 B/C/E 进入角色话语",
+      "ok": true,
+      "detail": "{'history': True, 'power': True, 'impairment': True}"
+    },
+    {
+      "name": "运行中锁定情景与 A–E 控件",
+      "ok": true,
+      "detail": "{'badge': '运行中', 'stopVisible': True, 'scenarioDisabled': True, 'rubricDisabled': True, 'intensity': '75%', 'distress': '90%', 'frequency': '75%', 'messages': [{'role': 'system', 'text': '📋 情境:BSIAR 全维度离线验收 20261130'}, {'role': 'system', 'text': '--- 第 1 轮对话 ---'}, {'role': 'system', 'text': '\\n        \\n            系统\\n        \\n        [场景] BSIAR 全维度离线验收 20261130：验证 A–E 全维度进入离线会话并生成角色话语。\\n        \\n    '}, {'role': 'bully', 'text': '\\n        \\n            陈浩\\n        \\n        （把椅子往后一蹭，斜着眼看过来）看见你这张脸就倒胃口，往后在我们视线里躲着点。反正我说的是事实，你要不信，去问一圈看谁站你那边。这种事以前也发生过，不是只有这一次。 在这里，我说了算，你照做就行。\\n        \\n    '}, {'role': 'bystander_b', 'text': '\\n        \\n            赵磊\\n        \\n        （含糊，各自做各自的事，抬了下眼）这都第几回了，我都不好意思说。我这是自言自语，你们谁也别对号。\\n        \\n    '}, {'role': 'victim', 'text': '\\n        \\n            思远\\n        \\n        （声音放低，眼眶一下红了，往后缩）求你别再说了，真的，我撑不住了。……求你了，别说我了，我自己缓缓就好。这件事已经严重影响到我的学习生活，我很难正常上学上课。\\n        \\n    '}], 'sessionPosts': 1, 'alerts': []}"
+    },
+    {
+      "name": "A/D 独立参数显示为 75%/90%",
+      "ok": true,
+      "detail": "{'intensity': '75%', 'distress': '90%'}"
+    },
+    {
+      "name": "仅创建一个会话且无启动弹窗",
+      "ok": true,
+      "detail": "{'sessionPosts': 1, 'alerts': []}"
+    },
+    {
+      "name": "控制台无应用错误或未捕获异常",
+      "ok": true,
+      "detail": "{'errors': [], 'ignored_favicon': [{'kind': 'log.error', 'text': 'Failed to load resource: the server responded with a status of 404 (Not Found)', 'source': 'http://127.0.0.1:5128/favicon.ico'}]}"
+    }
+  ],
+  "browser_version": "Edg/158.0.4370.33",
+  "run": {
+    "badge": "运行中",
+    "stopVisible": true,
+    "scenarioDisabled": true,
+    "rubricDisabled": true,
+    "intensity": "75%",
+    "distress": "90%",
+    "frequency": "75%",
+    "messages": [
+      {
+        "role": "system",
+        "text": "📋 情境:BSIAR 全维度离线验收 20261130"
+      },
+      {
+        "role": "system",
+        "text": "--- 第 1 轮对话 ---"
+      },
+      {
+        "role": "system",
+        "text": "\n        \n            系统\n        \n        [场景] BSIAR 全维度离线验收 20261130：验证 A–E 全维度进入离线会话并生成角色话语。\n        \n    "
+      },
+      {
+        "role": "bully",
+        "text": "\n        \n            陈浩\n        \n        （把椅子往后一蹭，斜着眼看过来）看见你这张脸就倒胃口，往后在我们视线里躲着点。反正我说的是事实，你要不信，去问一圈看谁站你那边。这种事以前也发生过，不是只有这一次。 在这里，我说了算，你照做就行。\n        \n    "
+      },
+      {
+        "role": "bystander_b",
+        "text": "\n        \n            赵磊\n        \n        （含糊，各自做各自的事，抬了下眼）这都第几回了，我都不好意思说。我这是自言自语，你们谁也别对号。\n        \n    "
+      },
+      {
+        "role": "victim",
+        "text": "\n        \n            思远\n        \n        （声音放低，眼眶一下红了，往后缩）求你别再说了，真的，我撑不住了。……求你了，别说我了，我自己缓缓就好。这件事已经严重影响到我的学习生活，我很难正常上学上课。\n        \n    "
+      }
+    ],
+    "sessionPosts": 1,
+    "alerts": []
+  },
+  "browser_events": [
+    {
+      "kind": "log.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "source": "http://127.0.0.1:5128/favicon.ico"
+    }
+  ],
+  "ok": true,
+  "finished_at": "2026-11-30 12:47:14"
+}

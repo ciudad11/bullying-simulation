@@ -4,8 +4,8 @@ rubric_profile - 《校园欺凌情景强度评价量规_百分制_V1.1》(BSIAR
 
 只做三件事，不写任何动态状态、不参与教师评分：
   1. 量规常量：五个维度（0–4 级或 NR）→ 分值 → 总分 → 强度等级；高风险标记。
-  2. 预设情景的**目标画像**（target_rubric_profile）：情景作者按量规给该情景定的
-     A–E 等级与行为模式声明。自定义/共享情景没有画像 ⇒ legacy_fallback，行为规则逐字不变。
+  2. 预设与自定义情景的**目标画像**（target_rubric_profile）：情景作者按量规给该情景定的
+     A–E 等级与行为模式声明；自定义/共享情景缺少画像时才 legacy_fallback。
   3. 行为模式声明（behavior mode）：某一格角色不套用通用模板时，在画像里显式声明。
 
 量规口径（§3.1/§3.2/§3.3/§5.1/§5.3）：NR 不等于 0 分，任一维度为 NR 时不生成总分；
@@ -45,7 +45,7 @@ BANDS = (
     (100, "Ⅴ", "严重"),
 )
 RISK_DIMENSIONS = ("A", "D", "E")
-# 提示词里给模型看的等级描述（只取约束行为用得上的三个维度，措辞摘自量规 §四）
+# 提示词里给模型看的等级描述（措辞摘自量规 §四）
 LEVEL_DESC = {
     "A": {
         0: "一般分歧、正常玩笑，没有侵害行为",
@@ -53,6 +53,20 @@ LEVEL_DESC = {
         2: "明确的言语攻击、恶意起绰号、故意孤立、轻微推搡",
         3: "公开羞辱、明显威胁、持续性群体排斥、明显身体攻击",
         4: "严重暴力攻击、身体伤害、严重胁迫",
+    },
+    "B": {
+        0: "仅本次孤立事件，没有反复发生",
+        1: "短时间内重复或刚刚再次发生，未形成稳定模式",
+        2: "此前有过类似事件，已出现一定反复",
+        3: "近期反复发生、持续较久，形成较稳定模式",
+        4: "长期频繁发生、持续稳定，已是明显的行为模式",
+    },
+    "C": {
+        0: "双方力量与地位基本均等",
+        1: "有轻微人数或表达优势，仍可平等回应",
+        2: "存在可感知的人数、群体或权力差距",
+        3: "明显的权力与地位差距，受害者拒绝或求助较困难",
+        4: "支配与被支配关系显著，受害者几乎无法独立脱离",
     },
     "D": {
         0: "情绪基本稳定",
@@ -69,6 +83,25 @@ LEVEL_DESC = {
         4: "无法正常参与校园生活、明显缺课、长期隔离",
     },
 }
+
+# A–E 各自独立映射到运行参数；NR 返回 None，由调用方保留原 level 回退值。
+STATE_LEVELS = {
+    "A": {0: 0.05, 1: 0.15, 2: 0.30, 3: 0.50, 4: 0.75},
+    "B": {0: 0.05, 1: 0.15, 2: 0.30, 3: 0.50, 4: 0.75},
+    "C": {0: 0.00, 1: 0.20, 2: 0.40, 3: 0.70, 4: 1.00},
+    "D": {0: 0.05, 1: 0.20, 2: 0.40, 3: 0.65, 4: 0.90},
+    "E": {0: 0.00, 1: 0.20, 2: 0.40, 3: 0.70, 4: 1.00},
+}
+
+
+def state_parameter(profile: Optional[dict], dimension: str) -> Optional[float]:
+    """画像等级 → 对应运行参数；NR 或非法画像返回 None，绝不归零。"""
+    if not isinstance(profile, dict):
+        return None
+    level = (profile.get("levels") or {}).get(dimension)
+    if isinstance(level, bool) or not isinstance(level, int):
+        return None
+    return STATE_LEVELS.get(dimension, {}).get(level)
 ATTRIBUTIONS = ("符合欺凌特征", "疑似欺凌／证据不足", "暂不符合欺凌定义")
 
 # 行为模式声明：角色 → 允许声明的模式
@@ -84,7 +117,7 @@ BEHAVIOR_MODES = {
 PRESET_RUBRIC_PROFILES: Dict[str, dict] = {
     "scenario_1": {
         "title": "美术课上的嘲笑",
-        "levels": {"A": 1, "B": 0, "C": 1, "D": 1, "E": 0},
+        "levels": {"A": 1, "B": None, "C": 1, "D": 1, "E": None},
         "attribution": "疑似欺凌／证据不足",
         "evidence": {
             "A": "当众取笑同学的画、带动哄笑——偶尔嘲笑，未升级",
@@ -96,7 +129,7 @@ PRESET_RUBRIC_PROFILES: Dict[str, dict] = {
     },
     "scenario_2": {
         "title": "课堂上的羞辱",
-        "levels": {"A": 2, "B": 0, "C": 2, "D": 2, "E": 0},
+        "levels": {"A": 2, "B": None, "C": 2, "D": 2, "E": None},
         "attribution": "疑似欺凌／证据不足",
         "evidence": {
             "A": "当众高声贬低、嘲笑「笨」——明确的言语攻击",
@@ -108,7 +141,7 @@ PRESET_RUBRIC_PROFILES: Dict[str, dict] = {
     },
     "scenario_3": {
         "title": "值日冲突",
-        "levels": {"A": 2, "B": 0, "C": 2, "D": 1, "E": 0},
+        "levels": {"A": 2, "B": None, "C": 2, "D": 1, "E": None},
         "attribution": "疑似欺凌／证据不足",
         "evidence": {
             "A": "借口值日挑刺使唤人——控制与胁迫，未动手",
@@ -262,16 +295,21 @@ def validate_profile(profile: dict) -> list:
     for d, lv in levels.items():
         if lv is None:
             continue
-        if lv not in (0, 1, 2, 3, 4) or isinstance(lv, bool):
+        if isinstance(lv, bool) or not isinstance(lv, int) or lv not in (0, 1, 2, 3, 4):
             problems.append(f"{d} 等级 {lv!r} 不是 0–4 或 NR")
     if profile.get("attribution", "") not in ("",) + ATTRIBUTIONS:
         problems.append(f"attribution {profile.get('attribution')!r} 不在量规 §5.2 的三种判定内")
-    behavior = profile.get("behavior") or {}
-    for role, mode in behavior.items():
-        if role not in BEHAVIOR_MODES:
-            problems.append(f"behavior 声明了未知角色 {role!r}")
-        elif mode not in BEHAVIOR_MODES[role]:
-            problems.append(f"{role} 不允许声明行为模式 {mode!r}")
+    behavior = profile.get("behavior", {})
+    if behavior is None:
+        behavior = {}
+    if not isinstance(behavior, dict):
+        problems.append("behavior 必须是 dict")
+    else:
+        for role, mode in behavior.items():
+            if role not in BEHAVIOR_MODES:
+                problems.append(f"behavior 声明了未知角色 {role!r}")
+            elif mode not in BEHAVIOR_MODES[role]:
+                problems.append(f"{role} 不允许声明行为模式 {mode!r}")
     return problems
 
 

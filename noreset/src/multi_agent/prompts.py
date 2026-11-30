@@ -922,8 +922,21 @@ RICHNESS_REQUIREMENT_TEXT = (
 BEHAVIOR_BLOCK_HEADING = "## 行为约束（量规 BSIAR V1.1）"
 
 
-def build_behavior_block(agent_id: str, scenario_title: str = "") -> str:
-    profile = resolve_profile(scenario_title=scenario_title or "")
+def _level_text(levels: dict, dimension: str) -> str:
+    level = levels.get(dimension)
+    if not isinstance(level, int) or isinstance(level, bool):
+        return "NR（信息不足，不得自行补成 0 级）"
+    return f"{level} 级：{LEVEL_DESC.get(dimension, {}).get(level, '')}"
+
+
+def build_behavior_block(agent_id: str, scenario_title: str = "",
+                         rubric_profile: dict = None) -> str:
+    if isinstance(rubric_profile, dict) and rubric_profile:
+        profile = resolve_profile(scenario_title=scenario_title or "",
+                                  scenario={"title": scenario_title or "",
+                                            "rubric_profile": rubric_profile})
+    else:
+        profile = resolve_profile(scenario_title=scenario_title or "")
     if not profile:
         return ""
     levels = profile.get("levels") or {}
@@ -931,23 +944,101 @@ def build_behavior_block(agent_id: str, scenario_title: str = "") -> str:
     band = (f"{summary['band']} 档（{summary['band_name']}）" if summary.get("band")
             else "暂未定档（有维度信息不足）")
     lines = [
-        f"- 本情景的强度画像：欺凌行为 {levels.get('A')} 级、受害者心理影响 {levels.get('D')} 级、"
-        f"功能损害 {levels.get('E')} 级，综合强度 {band}。各角色言行的烈度以此为上限——"
-        "可以演得比它轻，不要演得比它重"
+        f"- 本情景 BSIAR 画像：A 欺凌行为={_level_text(levels, 'A')}；"
+        f"B 重复持续={_level_text(levels, 'B')}；C 力量差距={_level_text(levels, 'C')}；"
+        f"D 心理影响={_level_text(levels, 'D')}；E 功能损害={_level_text(levels, 'E')}；"
+        f"综合强度 {band}。A–E 是五个独立参数，不得只按总分替代某一维。"
     ]
-    a_level = levels.get("A")
+    a_level, b_level, c_level, d_level, e_level = (levels.get(d) for d in "ABCDE")
+
     if agent_id == "bully":
         if a_level == 4:
-            lines.append("- 本情景已是最高档（严重胁迫），仍守安全红线：不写具体伤情、不写性相关内容、不写自伤教唆")
+            lines.append("- A=4：本轮必须体现明确胁迫或攻击，并给出可感知的后果或强制要求"
+                         "（如排除参与、集体连坐、公开报复风险、必须服从）；"
+                         "不得降级为普通嘲讽、分歧、作业争执或只有“你敢不敢”的追问；"
+                         "但仍守安全红线：不写具体伤情、不写性相关内容、不写自伤教唆")
+        elif isinstance(a_level, int) and not isinstance(a_level, bool):
+            if a_level <= 1:
+                lines.append("- A 较低：只允许偶尔嘲笑或轻度讽刺；不得出现威胁、强迫、集体惩罚或严重羞辱")
+            else:
+                lines.append(f"- 你对受害者的施压最重到「{LEVEL_DESC['A'][a_level]}」；更重的行为不要出现")
         else:
-            lines.append(f"- 对被霸凌者施压的方式，最重到「{LEVEL_DESC['A'].get(a_level, '')}」这一档；"
-                         "更重的行为不要出现")
+            lines.append("- A 为 NR：只按当前情景与实时强度施压，不自行补成更严重或更轻微的行为")
+    elif agent_id == "victim":
+        if isinstance(a_level, int) and a_level <= 1:
+            lines.append("- A 较低：你的害怕与退让要轻，可以据理回应，不演成被严重暴力威慑")
+        elif isinstance(a_level, int) and a_level >= 3:
+            lines.append("- A 较高：你的语言与动作要体现被明显攻击或胁迫后的紧绷、害怕，但仍不新增未发生的伤情")
+        if isinstance(d_level, int) and not isinstance(d_level, bool):
+            lines.append(f"- D 心理影响按「{LEVEL_DESC['D'][d_level]}」呈现："
+                         "D 越低语气越平稳、越能完整表达；D 越高越压抑、迟疑、退缩")
+        else:
+            lines.append("- D 为 NR：按实时压力表达情绪，不编造严重的心理诊断")
+        if isinstance(e_level, int) and e_level <= 1:
+            lines.append("- E 较低：本轮不得提及因此无法学习、上学或正常生活")
+        elif isinstance(e_level, int) and e_level == 2:
+            lines.append("- E=2：可偶尔提到注意力或参与活动受影响，但不得说已经无法正常学习")
+        elif isinstance(e_level, int) and e_level >= 3:
+            lines.append("- E≥3：本轮必须直接说出自己因此很难正常学习/上课/上学；"
+                         "台词中必须出现“学习”“上课”或“上学”至少一个词，并说明因此难以正常进行；"
+                         "不能只写“心里发怵”“走神”等抽象感受；"
+                         f"最重到「{LEVEL_DESC['E'][e_level]}」，不新增缺课天数或新地点")
+        else:
+            lines.append("- E 为 NR：本轮不得编造学习生活受到影响的细节")
+    elif agent_id == "bystander_a":
+        if isinstance(a_level, int) and a_level <= 1:
+            lines.append("- A 较低：你的制止应温和、具体，不把事件描述成严重暴力")
+        elif isinstance(a_level, int) and a_level >= 3:
+            lines.append("- A 较高：你应更明确地制止、保护受害者并考虑报告，但不夸大伤情")
+        if isinstance(c_level, int) and c_level >= 3:
+            lines.append("- C 较高：要意识到受害者因地位差距难以当面拒绝或求助，你的支持应更具体")
+    elif agent_id == "bystander_b":
+        if isinstance(a_level, int) and a_level <= 1:
+            lines.append("- A 较低：不要强烈附和或把场面说得更严重，可保持距离或小声犹豫")
+        elif isinstance(a_level, int) and a_level >= 3:
+            lines.append("- A 较高：你的从众压力更明显，但只在本轮方向允许时附和，不自行新增暴力细节")
+        if isinstance(c_level, int) and c_level >= 3:
+            lines.append("- C 较高：你更在意支配者的脸色与群体地位，表现服从或观望")
+
+    if isinstance(b_level, int) and not isinstance(b_level, bool):
+        if b_level <= 1:
+            lines.append("- B≤1：本轮只演绎眼前这次冲突，不得把当前事件说成以前发生过、反复发生或长期模式")
+        elif b_level == 2:
+            lines.append("- B=2：本轮要自然提及此前有过类似情况，但不得扩展成长期频繁模式")
+        elif b_level == 3:
+            lines.append("- B=3：本轮必须体现近期反复发生，如「以前也发生过」「最近总是这样」")
+        else:
+            lines.append("- B=4：本轮必须明确体现长期、频繁、持续发生，不只把它说成一次性冲突")
+    else:
+        lines.append("- B 为 NR：本轮没有既往信息，不得编造欺凌史或把当前事件说成反复发生")
+
+    if isinstance(c_level, int) and not isinstance(c_level, bool):
+        if c_level <= 1:
+            lines.append("- C≤1：本轮角色关系基本平等，不演谁天生管得住谁；受害者可以平等回应")
+        elif c_level == 2:
+            lines.append("- C=2：本轮要通过人数、群体支持或语气体现可感知的地位差距，但不新增暴力")
+        elif c_level == 3:
+            lines.append("- C=3：本轮必须通过命令、称呼或求助难度明显体现权力地位差距；受害者更难拒绝")
+        else:
+            lines.append("- C=4：本轮必须体现显著支配与被支配关系，受害者因地位与报复风险难以脱离或求助")
+            if agent_id == "bully":
+                lines.append("- 你本轮必须用明确命令、限制对方选择、拿群体后果施压或暗示报复来表现支配，"
+                             "不得只用调侃和质问")
+            elif agent_id == "victim":
+                lines.append("- 你本轮必须直接表达自己因对方地位或报复风险而难以拒绝、难以脱离或不敢求助，"
+                             "不得演成完全平等地争论")
+            elif agent_id == "bystander_a":
+                lines.append("- 你本轮要明确指出受害者因地位差距难以拒绝或求助，并给出具体保护")
+            elif agent_id == "bystander_b":
+                lines.append("- 你本轮要表现出在意支配者脸色和群体压力，明确自己不敢插手或附和")
+    else:
+        lines.append("- C 为 NR：本轮按当前情景文本处理关系，不自行添加权力关系")
+
+    # 老师常说「以后他再难为你就来找我」，模型会顺势设想出另一个时间地点的更重情形
     if agent_id == "victim":
-        lines.append(f"- 心理影响的呈现最重到「{LEVEL_DESC['D'].get(levels.get('D'), '')}」这一档；"
-                     f"对上学和社交的影响最重到「{LEVEL_DESC['E'].get(levels.get('E'), '')}」这一档")
-        # 老师常说「以后他再难为你就来找我」，模型会顺势设想出另一个时间地点的更重情形
-        lines.append("- 你的担心只落在眼前这件事上：老师问到「以后」「万一」，也只谈这个场景里已经发生的事，"
-                     "不设想之后在别的时间、别的地方再被为难——那是没发生、也超出上面上限的情形")
+        lines.append("- 你的担心只落在眼前这件事上：老师问到「以后」「万一」，也只谈当前事件"
+                     "与 B 已给定的既往信息，不设想之后在别的时间、别的地方再被为难——"
+                     "那是没发生、也超出上面上限的情形")
     mode = behavior_mode(profile, agent_id)
     if mode == "covert_instigator":
         lines.append("- 你的人设是表面客气、借别人的手：施压靠背后递话、暗示、让大家别搭理对方；"
@@ -970,6 +1061,7 @@ def build_system_prompt(
     victim_distress: float = None,
     decision: dict = None,
     reaction_tendency: str = None,
+    rubric_profile: dict = None,
 ) -> str:
     """
     构建系统提示（包含场景信息）
@@ -1128,7 +1220,7 @@ def build_system_prompt(
     if status_text:
         inject_block += status_text
 
-    behavior_block = build_behavior_block(agent_id, scenario_title)
+    behavior_block = build_behavior_block(agent_id, scenario_title, rubric_profile)
     if behavior_block:
         inject_block += behavior_block
 

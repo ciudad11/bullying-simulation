@@ -7,7 +7,7 @@ import os, sys, subprocess, time, webbrowser, threading
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # 构建标识：启动时打印，避免「源码已改但线上仍是旧进程」无法识别
-BUILD_ID = "2026-11-29-bsiar-rules-r3"
+BUILD_ID = "2026-11-30-bsiar-ae-custom-r2"
 
 def main():
     os.chdir(ROOT)

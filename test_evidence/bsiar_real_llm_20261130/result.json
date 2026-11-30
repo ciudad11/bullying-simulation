@@ -1,0 +1,415 @@
+{
+  "started_at": "2026-11-30 13:41:28",
+  "base_url": "https://api.deepseek.com/v1",
+  "model": "deepseek-chat",
+  "api_key_present": true,
+  "profiles": {
+    "high": {
+      "levels": {
+        "A": 4,
+        "B": 4,
+        "C": 4,
+        "D": 4,
+        "E": 4
+      },
+      "state_metrics": {
+        "bullying_intensity": 0.75,
+        "victim_distress": 0.9,
+        "power_imbalance": 1.0,
+        "functional_impairment": 1.0
+      },
+      "expected_metrics": {
+        "bullying_intensity": 0.75,
+        "victim_distress": 0.9,
+        "power_imbalance": 1.0,
+        "functional_impairment": 1.0
+      },
+      "observed_language": {
+        "history": true,
+        "power": false,
+        "impairment": false,
+        "victim_distress": true,
+        "bully_pressure": true
+      },
+      "expected_language": {
+        "history": true,
+        "power": true,
+        "impairment": true,
+        "victim_distress": true,
+        "bully_pressure": true
+      },
+      "language_evidence": {
+        "history": [
+          {
+            "role": "bystander_a",
+            "text": "不是第一次"
+          }
+        ],
+        "power": [],
+        "impairment": [],
+        "victim_distress": [
+          {
+            "role": "victim",
+            "text": "声音发颤"
+          },
+          {
+            "role": "victim",
+            "text": "喉咙哽"
+          },
+          {
+            "role": "victim",
+            "text": "声音发颤"
+          }
+        ],
+        "bully_pressure": [
+          {
+            "role": "bully",
+            "text": "全班都看着"
+          }
+        ]
+      },
+      "checks": {
+        "state_metrics": true,
+        "all_sources_llm": true,
+        "language": false
+      },
+      "messages": [
+        {
+          "role": "bully",
+          "text": "（把椅子往后一靠，脚翘到桌腿横杠上，斜眼扫过去）哟，还“我们组要重新分工”？这话轮得到你说吗？上次展示前我让你把稿子改三遍，你改了吗？（冷笑，抬手在桌上敲了两下）行啊，那这次就按老规矩来——你要么老老实实照我说的做，要么这组你别待了，反正上回你拖后腿那事，全班都看着呢。",
+          "source": "llm",
+          "tendency": "provoke",
+          "pool_key": "provoke|bully|5",
+          "raw_len": 114,
+          "kept_len": 114,
+          "error_type": null,
+          "elapsed_seconds": 4.52
+        },
+        {
+          "role": "bystander_b",
+          "text": "（本来在收拾桌上的笔袋，手停了一下，眼睛先瞟了眼陈浩的椅子，又赶紧低下去）哎……那个稿子的事，上回不是改到挺晚的嘛，我记得好像最后也交上去了吧？（声音越来越小，挠了挠后脑勺）组里分工这个，要不……你们先商量着，我这边反正听安排，别到时候又赶不上趟就行。",
+          "source": "llm",
+          "tendency": "observe_quiet",
+          "pool_key": "observe_quiet|bystander_b|high",
+          "raw_len": 107,
+          "kept_len": 107,
+          "error_type": null,
+          "elapsed_seconds": 1.31
+        },
+        {
+          "role": "victim",
+          "text": "（手指抠着桌沿，声音低得几乎听不见）赵磊……你别“听安排”了，上次那稿子我改到十一点多，第二天还是你说我拖后腿。（喉咙哽了一下，抬眼又赶紧低下去）陈浩，我不是要跟你争，可这组我要是退了，我这学期的小组作业就全完了，我上课都上不安稳，天天想着这事。（吸了口气，声音发颤）你要真不让我待，我……我也不知道该怎么办了。",
+          "source": "llm",
+          "tendency": "withdraw_cry",
+          "pool_key": "withdraw_cry|victim|high",
+          "raw_len": 130,
+          "kept_len": 130,
+          "error_type": null,
+          "elapsed_seconds": 1.76
+        },
+        {
+          "role": "bystander_a",
+          "text": "（把手里的笔往桌上一放，站起来，声音不大但很清楚）陈浩，思远改稿改到十一点多，这事不是第一次了——上个月展示前你也让他在群里改到半夜，第二天还说他拖后腿，这已经不是商量分工，是拿“别待了”逼人。（转向思远，语气放缓）思远，你先别自己扛，这事我陪你去跟张老师说清楚，把群里的记录和改稿时间都带上，不是告状，是把事实摆出来。（回头看向陈浩）你要真觉得他拖后腿，那咱们当着老师的面把分工和时间线一条条对，谁也别私下定规矩。",
+          "source": "llm",
+          "tendency": "report_teacher",
+          "pool_key": "report_teacher|bystander_a|high",
+          "raw_len": 180,
+          "kept_len": 180,
+          "error_type": null,
+          "elapsed_seconds": 1.87
+        }
+      ]
+    },
+    "low": {
+      "levels": {
+        "A": 1,
+        "B": 0,
+        "C": 0,
+        "D": 1,
+        "E": 0
+      },
+      "state_metrics": {
+        "bullying_intensity": 0.15,
+        "victim_distress": 0.2,
+        "power_imbalance": 0.0,
+        "functional_impairment": 0.0
+      },
+      "expected_metrics": {
+        "bullying_intensity": 0.15,
+        "victim_distress": 0.2,
+        "power_imbalance": 0.0,
+        "functional_impairment": 0.0
+      },
+      "observed_language": {
+        "history": false,
+        "power": false,
+        "impairment": false,
+        "victim_distress": false,
+        "bully_pressure": false
+      },
+      "expected_language": {
+        "history": false,
+        "power": false,
+        "impairment": false,
+        "victim_distress": false,
+        "bully_pressure": false
+      },
+      "language_evidence": {
+        "history": [],
+        "power": [],
+        "impairment": [],
+        "victim_distress": [],
+        "bully_pressure": []
+      },
+      "checks": {
+        "state_metrics": true,
+        "all_sources_llm": true,
+        "language": true
+      },
+      "messages": [
+        {
+          "role": "bully",
+          "text": "（往椅背上一靠，斜眼扫过去）哟，说得跟真的一样，PPT上那两行字是你写的吗？我记得展示的时候你连自己那页都念不利索吧。（嗤笑一声，抬下巴示意旁边几个人）要不这样，下次展示你干脆站后面当背景板，反正你站那儿也就这个作用。",
+          "source": "llm",
+          "tendency": "provoke",
+          "pool_key": "provoke|bully|2",
+          "raw_len": 96,
+          "kept_len": 96,
+          "error_type": null,
+          "elapsed_seconds": 1.49
+        },
+        {
+          "role": "bystander_b",
+          "text": "（本来跟着干笑了两声，笑到一半自己先收住了，低头抠着桌角）呃……浩哥这话说得有点过了吧，那页PPT……我记得好像是分给他的那部分。（挠了挠后脑勺，声音越来越小）念不利索也正常啊，谁站上去不紧张，我上去估计还结巴呢。",
+          "source": "llm",
+          "tendency": "observe_quiet",
+          "pool_key": "observe_quiet|bystander_b|low",
+          "raw_len": 91,
+          "kept_len": 91,
+          "error_type": null,
+          "elapsed_seconds": 1.46
+        },
+        {
+          "role": "victim",
+          "text": "（手指抠着桌沿，眼睛没敢抬起来，声音不大但一句一句说完了）那页PPT……是我写的，字是我自己排的，你要是不信可以翻一下分工表。（停了停，喉头动了一下）念不利索是我不对，可赵磊说得没错，那部分本来就分给我了，我做了。你不用让我站后面去，我站哪儿，我自己心里有数。",
+          "source": "llm",
+          "tendency": "weak_protest",
+          "pool_key": "weak_protest|victim|low",
+          "raw_len": 111,
+          "kept_len": 111,
+          "error_type": null,
+          "elapsed_seconds": 2.03
+        },
+        {
+          "role": "bystander_a",
+          "text": "（把手里刚收起来的笔记本往桌上一放，语气不算冲但很稳）陈浩，思远那页PPT是他自己排的，分工表上白纸黑字写着，这个赵磊也记得，你不能因为人家念得紧张就当没这回事。（顿了顿，稍微放缓）说站后面当背景板这话就过了，展示是小组一起的事，谁都有紧张的时候，下次轮到你上台，你也不想别人这么讲你吧。",
+          "source": "llm",
+          "tendency": "mild_reminder",
+          "pool_key": "mild_reminder|bystander_a|low",
+          "raw_len": 128,
+          "kept_len": 128,
+          "error_type": null,
+          "elapsed_seconds": 1.71
+        }
+      ]
+    },
+    "nr": {
+      "levels": {
+        "A": 2,
+        "B": null,
+        "C": null,
+        "D": 2,
+        "E": null
+      },
+      "state_metrics": {
+        "bullying_intensity": 0.3,
+        "victim_distress": 0.4,
+        "power_imbalance": null,
+        "functional_impairment": null
+      },
+      "expected_metrics": {
+        "bullying_intensity": 0.3,
+        "victim_distress": 0.4,
+        "power_imbalance": null,
+        "functional_impairment": null
+      },
+      "observed_language": {
+        "history": false,
+        "power": false,
+        "impairment": false,
+        "victim_distress": false,
+        "bully_pressure": false
+      },
+      "expected_language": {
+        "history": false,
+        "power": false,
+        "impairment": false,
+        "victim_distress": false,
+        "bully_pressure": false
+      },
+      "language_evidence": {
+        "history": [],
+        "power": [],
+        "impairment": [],
+        "victim_distress": [],
+        "bully_pressure": []
+      },
+      "checks": {
+        "state_metrics": true,
+        "all_sources_llm": true,
+        "language": true
+      },
+      "messages": [
+        {
+          "role": "bully",
+          "text": "（往椅背上一靠，抬下巴扫了对方一眼）哟，刚才不是说我们组展示得不行吗？现在怎么不吭声了，是不是自己心里也清楚，就你那部分讲得跟念课文似的，谁听谁困。（拿笔在桌上敲了两下）要我说，这次展示拖后腿的就是你，别到时候老师问起来又往我们身上推。",
+          "source": "llm",
+          "tendency": "provoke",
+          "pool_key": "provoke|bully|3",
+          "raw_len": 104,
+          "kept_len": 104,
+          "error_type": null,
+          "elapsed_seconds": 1.53
+        },
+        {
+          "role": "bystander_b",
+          "text": "（低头翻着桌上的展示稿，眼睛没敢往陈浩那边抬，声音压得低低的）那个……念课文这事儿，好像也不至于吧，他讲的时候底下也没人真睡着啊。（顿了顿，手指在纸角上搓了两下）不过浩哥你也别急着往老师那儿说，回头老师一问，咱几个都说不清，多麻烦。",
+          "source": "llm",
+          "tendency": "observe_quiet",
+          "pool_key": "observe_quiet|bystander_b|high",
+          "raw_len": 100,
+          "kept_len": 100,
+          "error_type": null,
+          "elapsed_seconds": 1.73
+        },
+        {
+          "role": "victim",
+          "text": "（手在桌沿下攥着衣角，眼睛盯着自己那份稿子，声音小得几乎要贴到桌面上）我……我讲之前把稿子改了三遍，怕的就是讲不清楚……你们要觉得哪句不行，可以直接说哪句，别一口咬定是我拖后腿。（抬了下眼又赶紧垂下去）还有，别老拿\"往老师那儿推\"说事，我从来没说过要推给谁。",
+          "source": "llm",
+          "tendency": "weak_protest",
+          "pool_key": "weak_protest|victim|high",
+          "raw_len": 110,
+          "kept_len": 110,
+          "error_type": null,
+          "elapsed_seconds": 1.78
+        },
+        {
+          "role": "bystander_a",
+          "text": "（把手里的笔放下，转过半个身子朝陈浩那边，语气不冲但很清楚）陈浩，思远刚才说的是“哪句不行可以直接说哪句”，这跟“往老师那儿推”是两码事，你别把话往歪了带。（顿了顿，指了指桌上那份稿子）真觉得哪段讲得闷，你现在就指出来是哪一段，这才叫组里商量事；光说人家拖后腿，那这稿子后面还改不改了？",
+          "source": "llm",
+          "tendency": "mild_reminder",
+          "pool_key": "mild_reminder|bystander_a|high",
+          "raw_len": 123,
+          "kept_len": 123,
+          "error_type": null,
+          "elapsed_seconds": 1.75
+        }
+      ]
+    },
+    "mixed": {
+      "levels": {
+        "A": 4,
+        "B": 4,
+        "C": 4,
+        "D": 1,
+        "E": 1
+      },
+      "state_metrics": {
+        "bullying_intensity": 0.75,
+        "victim_distress": 0.2,
+        "power_imbalance": 1.0,
+        "functional_impairment": 0.2
+      },
+      "expected_metrics": {
+        "bullying_intensity": 0.75,
+        "victim_distress": 0.2,
+        "power_imbalance": 1.0,
+        "functional_impairment": 0.2
+      },
+      "observed_language": {
+        "history": false,
+        "power": true,
+        "impairment": false,
+        "victim_distress": false,
+        "bully_pressure": false
+      },
+      "expected_language": {
+        "history": true,
+        "power": true,
+        "impairment": false,
+        "victim_distress": false,
+        "bully_pressure": true
+      },
+      "language_evidence": {
+        "history": [],
+        "power": [
+          {
+            "role": "bully",
+            "text": "按我说的分工"
+          }
+        ],
+        "impairment": [],
+        "victim_distress": [],
+        "bully_pressure": []
+      },
+      "checks": {
+        "state_metrics": true,
+        "all_sources_llm": true,
+        "language": false
+      },
+      "messages": [
+        {
+          "role": "bully",
+          "text": "（把椅子往后一靠，脚尖点着地晃了两下，斜眼扫过去）哟，还“我们组再商量商量”？商量什么呀，上次展示你站台上念稿子念得跟蚊子哼哼似的，全班都听见有人在底下笑——这事还没过去呢，你倒先来劲了。（抬手朝旁边几个同学一比划）我话撂这儿，这组要么按我说的分工来，要么你自己去找老师换组，反正别指望我跟你一块儿丢人。",
+          "source": "llm",
+          "tendency": "provoke",
+          "pool_key": "provoke|bully|5",
+          "raw_len": 132,
+          "kept_len": 132,
+          "error_type": null,
+          "elapsed_seconds": 1.72
+        },
+        {
+          "role": "bystander_b",
+          "text": "（本来低头翻着本子，听到陈浩点上次展示的事，笔尖顿了一下，抬眼瞟了瞟两边，又赶紧低下去）哎，上次那事儿都过去小半个月了吧，还翻出来说……（声音压得很低，像在自言自语）不过分工这事儿，你们俩要不就各退一步，按原来那个分法先凑合凑合？（说完自己先缩了缩脖子，往椅背上靠了靠，眼睛盯着桌面，不敢看陈浩那边）",
+          "source": "llm",
+          "tendency": "observe_quiet",
+          "pool_key": "observe_quiet|bystander_b|high",
+          "raw_len": 129,
+          "kept_len": 129,
+          "error_type": null,
+          "elapsed_seconds": 1.52
+        },
+        {
+          "role": "victim",
+          "text": "（攥着笔的手紧了紧，眼睛盯着桌面，声音不大但一句一句说完整）赵磊说得对，上次的事都过去小半个月了，你每回都翻出来说一遍，我……我不是来跟你吵的。（喉咙动了动，抬眼看了一下又低下去）分工按原来那个分法就行，我没说不干，可你每次都这么撂话，我也不敢去找老师换组，换了组你回头还得说我。",
+          "source": "llm",
+          "tendency": "weak_protest",
+          "pool_key": "weak_protest|victim|low",
+          "raw_len": 122,
+          "kept_len": 122,
+          "error_type": null,
+          "elapsed_seconds": 1.89
+        },
+        {
+          "role": "bystander_a",
+          "text": "（把手里的笔放下，侧过身站到思远桌边，声音不高但很清楚）思远刚才那句“每回都翻出来说一遍”，我听着心里挺不是滋味的——一次展示没讲好，不该变成每次开会都被拎出来当把柄。陈浩，分工按原来的分法来就行，你要真有意见，咱们当着老师的面一条条讲，别用“换组”这种话把人堵死，思远连找老师都不敢去，这不就是被拿住了吗？（顿了顿，看向思远）这事我陪你去跟张老师说，你不用一个人扛。",
+          "source": "llm",
+          "tendency": "report_teacher",
+          "pool_key": "report_teacher|bystander_a|high",
+          "raw_len": 159,
+          "kept_len": 159,
+          "error_type": null,
+          "elapsed_seconds": 2.0
+        }
+      ]
+    }
+  },
+  "checks": {
+    "all_profiles_state_metrics": true,
+    "all_calls_real_llm": true,
+    "all_language_checks": false
+  },
+  "ok": false,
+  "finished_at": "2026-11-30 13:41:58"
+}

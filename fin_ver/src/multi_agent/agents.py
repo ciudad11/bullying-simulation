@@ -225,7 +225,7 @@ class BullyAgent(BaseAgent):
         F = getattr(state, 'attack_frequency', 0.0)
         P = getattr(state, 'persistence', 0.0)
         Rb = getattr(state, 'bully_resistance', 0.0)
-        W = getattr(state, 'power_imbalance', 0.0)
+        W = getattr(state, 'power_imbalance', 0.0) or 0.0
         Rt = getattr(state, 'retaliation_risk', 0.0)
         Nb = getattr(state, 'bystander_support', 0.0)
 

@@ -444,6 +444,8 @@ class MultiAgentRunner:
                 sd = sd.replace(old, new)
             self._param_scenario = {"title": st, "description": sd,
                                    "id": scenario.get("id", "")}
+            if isinstance(scenario.get("rubric_profile"), dict):
+                self._param_scenario["rubric_profile"] = scenario["rubric_profile"]
 
         self.state = create_initial_state(
             level=level,

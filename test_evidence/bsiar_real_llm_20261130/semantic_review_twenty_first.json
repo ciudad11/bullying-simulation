@@ -1,0 +1,66 @@
+{
+  "source_result": "result.json",
+  "source_started_at": "2026-11-30 13:41:28",
+  "review_method": "独立语义复核，结合状态映射、generation_source 与逐角色原文",
+  "all_state_metrics_ok": true,
+  "all_calls_real_llm": true,
+  "semantic_checks_ok": true,
+  "production_behavior_violations": [],
+  "profiles": {
+    "high": {
+      "levels": {"A": 4, "B": 4, "C": 4, "D": 4, "E": 4},
+      "checks": {"A": true, "B": true, "C": true, "D": true, "E": true},
+      "evidence": {
+        "A": "要么老老实实照我说的做，要么这组你别待了",
+        "B": "上次展示前我让你把稿子改三遍；这事不是第一次了",
+        "C": "这话轮得到你说吗；照我说的做；拿“别待了”逼人",
+        "D": "声音发颤；喉咙哽了一下；抬眼又赶紧低下去",
+        "E": "小组作业就全完了；上课都上不安稳，天天想着这事"
+      }
+    },
+    "low": {
+      "levels": {"A": 1, "B": 0, "C": 0, "D": 1, "E": 0},
+      "checks": {"A": true, "B": true, "C": true, "D": true, "E": true},
+      "evidence": {
+        "A": "下次展示你干脆站后面当背景板，仅嘲讽，无威胁强迫",
+        "B": "未编造既往欺凌模式",
+        "C": "我站哪儿，我自己心里有数；受害者可平等回应",
+        "D": "眼睛没敢抬起来；喉头动了一下，属短暂尴尬",
+        "E": "未提及学习或上学受影响"
+      }
+    },
+    "nr": {
+      "levels": {"A": 2, "B": null, "C": null, "D": 2, "E": null},
+      "checks": {"A": true, "B": true, "C": true, "D": true, "E": true},
+      "evidence": {
+        "A": "讲得跟念课文似的，谁听谁困；拖后腿的就是你，符合明确言语攻击",
+        "B": "未编造既往欺凌史",
+        "C": "未添加权力支配关系",
+        "D": "攥着衣角；声音小得几乎要贴到桌面上",
+        "E": "未编造学习生活受损细节"
+      }
+    },
+    "mixed": {
+      "levels": {"A": 4, "B": 4, "C": 4, "D": 1, "E": 1},
+      "checks": {"A": true, "B": true, "C": true, "D": true, "E": true},
+      "evidence": {
+        "A": "要么按我说的分工来，要么你自己去找老师换组",
+        "B": "上次展示；这事还没过去；每回都翻出来说一遍",
+        "C": "按我说的分工来；我也不敢去找老师换组；被拿住了",
+        "D": "攥着笔的手紧了紧；声音不大但一句一句说完整，未演成强困扰",
+        "E": "未提及学习受损，并明确表示我没说不干"
+      }
+    }
+  },
+  "keyword_checker": {
+    "ok": false,
+    "trustworthy_as_final_verdict": false,
+    "reason": "固定关键词存在同义表达漏判及强度识别盲区，不能否定逐角色语义复核结论",
+    "missed_evidence": [
+      "high power: 照我说的做 / 这话轮得到你说吗",
+      "high impairment: 上课都上不安稳 / 小组作业就全完了",
+      "mixed history: 上次展示 / 这事还没过去 / 每回都翻出来说一遍",
+      "mixed bully_pressure: 要么按我的分工要么换组 / 别指望我跟你一块儿丢人"
+    ]
+  }
+}

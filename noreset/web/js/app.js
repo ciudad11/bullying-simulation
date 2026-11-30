@@ -272,9 +272,15 @@ function initEventListeners() {
     // 保存情境
     document.getElementById('btn-save-scenario').addEventListener('click', saveScenario);
 
-    // 情境标题/描述修改检测
+    // 情境标题/描述/画像修改检测
     document.getElementById('scenario-title').addEventListener('input', onScenarioModified);
     document.getElementById('scenario-desc').addEventListener('input', onScenarioModified);
+    document.querySelectorAll('#rubric-profile-editor select').forEach(select => {
+        select.addEventListener('change', () => {
+            onScenarioModified();
+            updateRubricProfileSummary(true);
+        });
+    });
 
     // 情境面板折叠/展开
     const header = document.getElementById('scenario-header');
@@ -592,6 +598,10 @@ async function startSimulation() {
         // 获取选中的情境ID
         const scenarioSelect = document.getElementById('scenario-select');
         const scenarioId = scenarioSelect.value;
+        if (scenarioId.startsWith('custom_') && state.scenarioModified) {
+            alert('自定义情景的 A–E 画像已修改，请先保存后再启动。');
+            return;
+        }
 
         // 获取选中的参与角色
         const selectedIds = getSelectedParticipantIds();
@@ -654,6 +664,9 @@ async function startSimulation() {
         scenarioSelect.disabled = true;
         document.getElementById('scenario-title').disabled = true;
         document.getElementById('scenario-desc').disabled = true;
+        document.querySelectorAll('#rubric-profile-editor select').forEach(select => {
+            select.disabled = true;
+        });
 
         // 启用输入
         document.getElementById('intervention-input').disabled = false;
@@ -3379,6 +3392,53 @@ function renderScenarioSelect() {
     });
 }
 
+const RUBRIC_SCORES = {
+    A: [0, 6, 12, 19, 25],
+    B: [0, 4, 8, 12, 15],
+    C: [0, 4, 8, 12, 15],
+    D: [0, 6, 13, 19, 25],
+    E: [0, 5, 10, 15, 20]
+};
+
+function setRubricProfile(profile) {
+    const levels = (profile && profile.levels) || {};
+    document.querySelectorAll('#rubric-profile-editor select').forEach(select => {
+        const value = levels[select.dataset.dimension];
+        select.value = value === null || value === undefined ? '' : String(value);
+    });
+    updateRubricProfileSummary(false);
+}
+
+function getRubricProfileFromForm() {
+    const levels = {};
+    document.querySelectorAll('#rubric-profile-editor select').forEach(select => {
+        levels[select.dataset.dimension] = select.value === '' ? null : parseInt(select.value, 10);
+    });
+    return { levels };
+}
+
+function updateRubricProfileSummary(autoLevel) {
+    const levels = getRubricProfileFromForm().levels;
+    const summary = document.getElementById('rubric-profile-summary');
+    const dimensions = Object.keys(RUBRIC_SCORES);
+    if (dimensions.some(d => levels[d] === null)) {
+        summary.textContent = '含 NR：不生成总分，按已有等级与情景级别回退';
+        return;
+    }
+    const total = dimensions.reduce((sum, d) => sum + RUBRIC_SCORES[d][levels[d]], 0);
+    const band = total <= 19 ? 'Ⅰ 极低' : total <= 39 ? 'Ⅱ 轻度' : total <= 59 ? 'Ⅲ 中度' :
+        total <= 79 ? 'Ⅳ 较高' : 'Ⅴ 严重';
+    summary.textContent = `总分 ${total}/100 · ${band}`;
+    if (autoLevel) {
+        const level = total <= 19 ? 1 : total <= 39 ? 2 : total <= 59 ? 3 : total <= 79 ? 4 : 5;
+        state.level = level;
+        document.querySelectorAll('.level-btn').forEach(button => {
+            button.classList.toggle('active', parseInt(button.dataset.level, 10) === level);
+        });
+        updateLevelInfo(level);
+    }
+}
+
 function onScenarioSelect() {
     const select = document.getElementById('scenario-select');
     const scenarioId = select.value;
@@ -3387,6 +3447,7 @@ function onScenarioSelect() {
         // 清空输入
         document.getElementById('scenario-title').value = '';
         document.getElementById('scenario-desc').value = '';
+        setRubricProfile({ levels: { A: null, B: null, C: null, D: null, E: null } });
         state.currentScenario = null;
         state.scenarioModified = false;
         updateScenarioTip();
@@ -3400,7 +3461,8 @@ function onScenarioSelect() {
         state.currentScenario = scenario;
         document.getElementById('scenario-title').value = scenario.title;
         document.getElementById('scenario-desc').value = scenario.description;
-        state.scenarioModified = false;
+        setRubricProfile(scenario.rubric_profile || { levels: { A: null, B: null, C: null, D: null, E: null } });
+        state.scenarioModified = scenario.id.startsWith('custom_') && !scenario.rubric_profile;
         updateScenarioTip();
         refreshPersonaDisplay();   // 档案卡/参与角色列表改为该情景的实际人设
 
@@ -3429,6 +3491,10 @@ function enableScenarioSelection() {
     document.getElementById('scenario-title').value = '';
     document.getElementById('scenario-desc').disabled = false;
     document.getElementById('scenario-desc').value = '';
+    document.querySelectorAll('#rubric-profile-editor select').forEach(select => {
+        select.disabled = false;
+    });
+    setRubricProfile({ levels: { A: null, B: null, C: null, D: null, E: null } });
     document.getElementById('btn-save-scenario').classList.remove('hidden');
     state.currentScenario = null;
     state.scenarioModified = false;
@@ -3468,6 +3534,8 @@ function newScenario() {
     document.getElementById('scenario-select').value = '';
     document.getElementById('scenario-title').value = '新情境';
     document.getElementById('scenario-desc').value = '';
+    setRubricProfile({ levels: { A: 1, B: 0, C: 0, D: 0, E: 0 } });
+    updateRubricProfileSummary(true);
     state.currentScenario = null;
     state.scenarioModified = true;
     updateScenarioTip();
@@ -3490,20 +3558,32 @@ async function saveScenario() {
     }
 
     try {
-        const result = await apiCall('/api/scenarios', 'POST', {
+        const payload = {
             title: title,
             description: description,
-            level: state.level
-        });
+            level: state.level,
+            rubric_profile: getRubricProfileFromForm()
+        };
+        const editingId = state.currentScenario && state.currentScenario.id.startsWith('custom_')
+            ? state.currentScenario.id : null;
+        const result = editingId
+            ? await apiCall(`/api/scenarios/${encodeURIComponent(editingId)}`, 'PUT', payload)
+            : await apiCall('/api/scenarios', 'POST', payload);
+        const scenario = result.scenario || { ...state.currentScenario, ...payload };
 
-        // 添加到列表
-        state.scenarios.push(result.scenario);
+        if (editingId) {
+            const index = state.scenarios.findIndex(item => item.id === editingId);
+            if (index >= 0) state.scenarios[index] = scenario;
+        } else {
+            state.scenarios.push(scenario);
+        }
         renderScenarioSelect();
 
-        // 选中新创建的情境
-        document.getElementById('scenario-select').value = result.scenario.id;
-        state.currentScenario = result.scenario;
+        // 选中本次保存的情境
+        document.getElementById('scenario-select').value = scenario.id;
+        state.currentScenario = scenario;
         state.scenarioModified = false;
+        document.getElementById('btn-start').disabled = false;
         updateScenarioTip();
         refreshPersonaDisplay();   // 自建情境没有 cast → 回落默认四句
 

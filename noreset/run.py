@@ -8,7 +8,7 @@ import os, sys, subprocess, time, webbrowser, threading
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # 构建标识：启动时打印，避免「源码已改但线上仍是旧进程」无法识别
-BUILD_ID = "2026-11-29-bsiar-rules-r3-nr1"
+BUILD_ID = "2026-11-30-bsiar-ae-custom-r2-nr1"
 
 # NoReset 版默认端口；PORT 环境变量可覆盖（非法值直接报错退出）
 DEFAULT_PORT = 5001

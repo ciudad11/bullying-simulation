@@ -50,9 +50,9 @@ from database import (
     update_user_intervention, delete_user_intervention,
     get_shared_interventions, create_shared_intervention,
     update_shared_intervention, delete_shared_intervention,
-    get_user_scenarios, create_user_scenario,
+    get_user_scenarios, get_user_scenario, create_user_scenario,
     update_user_scenario, delete_user_scenario,
-    get_shared_scenarios, create_shared_scenario,
+    get_shared_scenarios, get_shared_scenario, create_shared_scenario,
     update_shared_scenario, delete_shared_scenario,
     get_user_participants, get_user_participant, create_user_participant,
     update_user_participant, delete_user_participant,
@@ -847,12 +847,39 @@ sessions: Dict[str, SessionManager] = {}
 _run_executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="sim_run")
 
 
-def create_session(level: int = 2, scenario_id: str = None, use_llm: bool = False, custom_participants: dict = None) -> SessionManager:
+def _preset_scenarios_with_profiles() -> list:
+    from multi_agent.rubric_profile import resolve_profile
+    result = []
+    for scenario in _scenarios:
+        item = dict(scenario)
+        profile = resolve_profile(scenario_id=scenario["id"], scenario_title=scenario["title"])
+        if profile:
+            item["rubric_profile"] = {**profile, "levels": dict(profile.get("levels") or {})}
+        result.append(item)
+    return result
+
+
+def _validate_rubric_profile(profile) -> dict:
+    from multi_agent.rubric_profile import validate_profile
+    problems = validate_profile(profile)
+    if problems:
+        raise HTTPException(status_code=400, detail="；".join(problems))
+    return profile
+
+
+def _resolve_scenario_for_user(scenario_id: str, user_id: str) -> Optional[dict]:
+    for scenario in _scenarios:
+        if scenario["id"] == scenario_id:
+            return scenario
+    return get_shared_scenario(scenario_id) or get_user_scenario(user_id, scenario_id)
+
+
+def create_session(level: int = 2, scenario_id: str = None, use_llm: bool = False,
+                   custom_participants: dict = None, scenario: dict = None) -> SessionManager:
     """Create new session"""
     session_id = str(uuid.uuid4())[:8]
 
-    scenario = None
-    if scenario_id:
+    if scenario is None and scenario_id:
         for s in _scenarios:
             if s["id"] == scenario_id:
                 scenario = s
@@ -963,7 +990,7 @@ async def get_user_sessions_list(request: Request):
 @app.get("/api/scenarios")
 async def get_scenarios(request: Request):
     """返回系统预设 + 管理员全局自定义 + 当前用户自定义"""
-    scenarios = list(_scenarios) + get_shared_scenarios()
+    scenarios = _preset_scenarios_with_profiles() + get_shared_scenarios()
     user = get_optional_user(request)
     if user:
         scenarios.extend(get_user_scenarios(user["id"]))
@@ -978,6 +1005,7 @@ async def create_scenario(request: Request):
     description = body.get("description", "").strip()
     if not title or not description:
         raise HTTPException(status_code=400, detail="Title and description required")
+    rubric_profile = _validate_rubric_profile(body.get("rubric_profile"))
 
     new_id = f"custom_{uuid.uuid4().hex[:8]}"
     try:
@@ -985,11 +1013,13 @@ async def create_scenario(request: Request):
             scenario = create_shared_scenario(
                 scenario_id=new_id, title=title, description=description,
                 level=body.get("level", 2), created_by=user["username"],
+                rubric_profile=rubric_profile,
             )
         else:
             scenario = create_user_scenario(
                 user_id=user["id"], scenario_id=new_id,
                 title=title, description=description, level=body.get("level", 2),
+                rubric_profile=rubric_profile,
             )
         return UTF8JSONResponse(content={"success": True, "scenario": scenario})
     except ValueError as e:
@@ -1003,12 +1033,17 @@ async def update_scenario(scenario_id: str, request: Request):
         raise HTTPException(status_code=403, detail="Preset scenarios cannot be modified")
 
     body = await request.json()
+    rubric_profile = (_validate_rubric_profile(body.get("rubric_profile"))
+                      if "rubric_profile" in body else None)
     if user.get("is_admin"):
-        ok = update_shared_scenario(scenario_id, body.get("title"), body.get("description"), body.get("level"))
+        ok = update_shared_scenario(scenario_id, body.get("title"), body.get("description"),
+                                    body.get("level"), rubric_profile)
         if not ok:
-            ok = update_user_scenario(user["id"], scenario_id, body.get("title"), body.get("description"), body.get("level"))
+            ok = update_user_scenario(user["id"], scenario_id, body.get("title"),
+                                      body.get("description"), body.get("level"), rubric_profile)
     else:
-        ok = update_user_scenario(user["id"], scenario_id, body.get("title"), body.get("description"), body.get("level"))
+        ok = update_user_scenario(user["id"], scenario_id, body.get("title"),
+                                  body.get("description"), body.get("level"), rubric_profile)
     if not ok:
         raise HTTPException(status_code=404, detail="Scenario not found or not yours")
     return UTF8JSONResponse(content={"success": True})
@@ -1344,12 +1379,22 @@ async def create_new_session(req: Request, request: CreateSessionRequest):
     if level < 1 or level > 5:
         raise HTTPException(status_code=400, detail="Level must be 1-5")
 
+    scenario = None
+    if request.scenario_id:
+        scenario = _resolve_scenario_for_user(request.scenario_id, user["id"])
+        if not scenario:
+            raise HTTPException(status_code=404, detail="Scenario not found")
+        if request.scenario_id.startswith("custom_"):
+            if not isinstance(scenario.get("rubric_profile"), dict):
+                raise HTTPException(status_code=400, detail="自定义情景缺少 A–E 画像，请先补充后再启动")
+            _validate_rubric_profile(scenario.get("rubric_profile"))
+
     # 在数据库中创建会话记录
     db_session_id = db_create_session(
         user_id=user["id"],
         level=request.level,
         scenario_id=request.scenario_id or "",
-        scenario_title=""
+        scenario_title=(scenario or {}).get("title", "")
     )
 
     # 合并参与角色：前端传来的 > 系统默认
@@ -1370,6 +1415,7 @@ async def create_new_session(req: Request, request: CreateSessionRequest):
         scenario_id=request.scenario_id,
         use_llm=request.use_llm,
         custom_participants=custom_participants,
+        scenario=scenario,
     )
     # 在 session 对象上记录 DB 信息（用于结束时更新）
     session._db_user_id = user["id"]

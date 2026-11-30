@@ -6,7 +6,7 @@ behavior_constraints - 量规画像 → 反应倾向的「事后过滤器」（B
   - 先按量规筛掉**不允许出现**的行为，再在允许集合内沿用既有概率策略；
     本模块不改 p_attack 公式/阈值/分支顺序，只做「筛 + 同向降档」。
   - 不决定发言资格（产品裁定 2026-11-14：每轮恒 3 人），只改 reaction_tendency。
-  - 只对**有量规画像**的情景生效；自定义/共享情景无画像 ⇒ legacy_fallback，逐字不变。
+  - 只对**有量规画像**的情景生效；预设或自定义/共享情景无画像 ⇒ legacy_fallback，逐字不变。
 
 三条规则：
   R1 严重度上限：霸凌者的攻击倾向有最低 A 级要求；A 级不够就沿
@@ -56,11 +56,15 @@ MODE_TO_TENDENCY = {
 
 
 def profile_for(state) -> Optional[dict]:
-    """当前会话的量规画像；自定义/共享情景返回 None（legacy_fallback）。"""
-    return resolve_profile(
-        scenario_id=str(getattr(state, "scenario_id", "") or ""),
-        scenario_title=str(getattr(state, "scenario_title", "") or ""),
-    )
+    """当前会话的量规画像；优先使用会话已规范化的自定义画像。"""
+    scenario_id = str(getattr(state, "scenario_id", "") or "")
+    scenario_title = str(getattr(state, "scenario_title", "") or "")
+    own = getattr(state, "rubric_profile", None)
+    if isinstance(own, dict) and own:
+        return resolve_profile(scenario_id=scenario_id, scenario_title=scenario_title,
+                               scenario={"id": scenario_id, "title": scenario_title,
+                                         "rubric_profile": own})
+    return resolve_profile(scenario_id=scenario_id, scenario_title=scenario_title)
 
 
 def behavior_mode_for(state, agent_id: str) -> Optional[str]:

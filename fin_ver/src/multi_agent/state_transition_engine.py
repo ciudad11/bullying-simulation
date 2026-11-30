@@ -208,7 +208,7 @@ class StateTransitionEngine:
             if total_delta == 0.0:
                 continue
 
-            before = float(getattr(state, target, 0.0))
+            before = float(getattr(state, target, 0.0) or 0.0)
 
             # 单轮变化上限（分方向）
             if total_delta > 0:

@@ -343,7 +343,8 @@ class SharedState:
     # ----- 场景信息 -----
     scenario_title: str = ""
     scenario_description: str = ""
-    scenario_id: str = ""  # 预设情景 id（web/app.py `_scenarios`），量规画像按它匹配
+    scenario_id: str = ""  # 预设或自定义情景 id；量规画像优先读取本会话携带的副本
+    rubric_profile: Dict = field(default_factory=dict)
 
     # ----- 干预相关 -----
     last_intervention: str = ""
@@ -401,12 +402,13 @@ class SharedState:
     attack_frequency: float = 0.0       # 欺凌行为当前出现频率/活跃程度
     attack_severity: float = 0.0        # 单次事件严重程度
     persistence: float = 0.0            # 持续/反复/转向隐蔽欺凌的倾向
-    power_imbalance: float = 0.0        # 受害者拒绝/求助/脱离困境的难度
+    power_imbalance: Optional[float] = None  # 受害者拒绝/求助/脱离困境的难度；NR 时未知
     victim_safety: float = 0.0          # 受害者当前感受到及实际获得的安全保障
     bully_resistance: float = 0.0       # 欺凌者抵抗干预/表面服从/转向隐蔽的倾向
     bystander_support: float = 0.0      # 旁观者支持/报告/维护规范的倾向
     retaliation_risk: float = 0.0       # 因暴露/强迫对质等产生的报复风险
     follow_up_status: float = 0.0       # 后续行动待办/已完成/失败/逾期状态
+    functional_impairment: Optional[float] = None  # BSIAR E：学习生活功能受损程度；NR 时未知
 
     # ----- R7：干预残余效应（方案 §8.3，独立于动态状态；每轮无新增证据时按保留比例衰减）-----
     immediate_stop_residual: float = 0.0   # D1 即时制止残余
@@ -439,8 +441,11 @@ class SharedState:
         return self.messages[-n:] if self.messages else []
 
     def derive_bullying_intensity(self) -> float:
-        """由 F/S/P 派生旧 bullying_intensity（0-1，工程初始式 B=0.40F+0.35S+0.25P）。
-        仅用于前端兼容；权重非实证结论，需同时保留 F/S/P 轨迹。"""
+        """有 BSIAR 画像时由 A 对应的实时严重度驱动强度；无画像时保留 F/S/P 派生式。"""
+        levels = self.rubric_profile.get("levels") if isinstance(self.rubric_profile, dict) else {}
+        a_level = levels.get("A") if isinstance(levels, dict) else None
+        if isinstance(a_level, int) and not isinstance(a_level, bool):
+            return round(self.attack_severity, 4)
         return round(0.40 * self.attack_frequency + 0.35 * self.attack_severity + 0.25 * self.persistence, 4)
 
     def get_internal_states(self) -> dict:
@@ -449,12 +454,13 @@ class SharedState:
             "attack_frequency": round(self.attack_frequency, 4),
             "attack_severity": round(self.attack_severity, 4),
             "persistence": round(self.persistence, 4),
-            "power_imbalance": round(self.power_imbalance, 4),
+            "power_imbalance": round(self.power_imbalance, 4) if self.power_imbalance is not None else None,
             "victim_safety": round(self.victim_safety, 4),
             "bully_resistance": round(self.bully_resistance, 4),
             "bystander_support": round(self.bystander_support, 4),
             "retaliation_risk": round(self.retaliation_risk, 4),
             "follow_up_status": round(self.follow_up_status, 4),
+            "functional_impairment": round(self.functional_impairment, 4) if self.functional_impairment is not None else None,
             "immediate_stop_residual": round(self.immediate_stop_residual, 4),
             "support_residual": round(self.support_residual, 4),
             "norm_residual": round(self.norm_residual, 4),
@@ -526,6 +532,8 @@ class SharedState:
             "bullying_intensity": round(self.bullying_intensity, 3),
             "victim_distress": round(self.victim_distress, 3),
             "bystander_intervention": round(self.bystander_intervention, 3),
+            "functional_impairment": round(self.functional_impairment, 3) if self.functional_impairment is not None else None,
+            "rubric_profile": dict(self.rubric_profile),
             "message_count": len(self.messages),
             "intervention_count": self.intervention_count,
             "finished": self.finished,
@@ -558,9 +566,33 @@ def create_initial_state(level: int = 2, max_rounds: int = 40, config: dict = No
         custom_participants: 自定义参与角色（key=role_id, value={name, role, ...}）
         role_map: 当前会话的角色映射副本（AGENT_ROLE_MAP + 自定义覆盖），不传则读取全局
     """
-    # 默认的级别初始值（来自原 orchestrator.py）
+    # 默认的级别初始值（来自原 orchestrator.py）；有 BSIAR 画像时仅替换对应维度。
     bullying_base = {1: 0.15, 2: 0.30, 3: 0.45, 4: 0.60, 5: 0.75}
     distress_base = {1: 0.20, 2: 0.35, 3: 0.50, 4: 0.65, 5: 0.80}
+
+    from .rubric_profile import resolve_profile, state_parameter
+    raw_scenario_id = str((scenario or {}).get("id") or "")
+    raw_scenario_title = str((scenario or {}).get("title") or "")
+    profile = resolve_profile(scenario_id=raw_scenario_id,
+                              scenario_title=raw_scenario_title,
+                              scenario=scenario)
+    severity_value = state_parameter(profile, "A")
+    persistence_value = state_parameter(profile, "B")
+    power_value = state_parameter(profile, "C")
+    distress_value = state_parameter(profile, "D")
+    impairment_value = state_parameter(profile, "E")
+    attack_frequency = bullying_base.get(level, 0.30)
+    attack_severity = severity_value if severity_value is not None else attack_frequency
+    persistence = persistence_value if persistence_value is not None else attack_frequency
+    profile_levels = profile.get("levels") if isinstance(profile, dict) else {}
+    c_is_nr = isinstance(profile_levels, dict) and "C" in profile_levels and profile_levels["C"] is None
+    e_is_nr = isinstance(profile_levels, dict) and "E" in profile_levels and profile_levels["E"] is None
+    power_imbalance = power_value if power_value is not None else (None if c_is_nr else 0.0)
+    victim_distress = distress_value if distress_value is not None else distress_base.get(level, 0.35)
+    functional_impairment = impairment_value if impairment_value is not None else (None if e_is_nr else 0.0)
+    bullying_intensity = severity_value if severity_value is not None else round(
+        0.40 * attack_frequency + 0.35 * attack_severity + 0.25 * persistence, 4
+    )
 
     # ★ 从 role_map 读取角色名，不传则 fallback 全局 AGENT_ROLE_MAP
     if role_map is None:
@@ -601,26 +633,26 @@ def create_initial_state(level: int = 2, max_rounds: int = 40, config: dict = No
         max_rounds=max_rounds,
         min_rounds=3,
         level=level,
-        bullying_intensity=bullying_base.get(level, 0.30),
-        victim_distress=distress_base.get(level, 0.35),
+        bullying_intensity=bullying_intensity,
+        victim_distress=victim_distress,
         bystander_intervention=0.0,
-        # Phase 3：初始化内部状态，使 B=0.40F+0.35S+0.25P 与旧 bullying_intensity 一致
-        # 初始按 F=S=P 均等分配（F=S=P=base），则 B = base*(0.40+0.35+0.25) = base
-        attack_frequency=bullying_base.get(level, 0.30),
-        attack_severity=bullying_base.get(level, 0.30),
-        persistence=bullying_base.get(level, 0.30),
-        power_imbalance=0.0,
+        attack_frequency=attack_frequency,
+        attack_severity=attack_severity,
+        persistence=persistence,
+        power_imbalance=power_imbalance,
         victim_safety=0.0,
         bully_resistance=0.0,
         bystander_support=0.0,
         retaliation_risk=0.0,
         follow_up_status=0.0,
+        functional_impairment=functional_impairment,
         agent_memories=agent_memories,
         config=config or {},
         metrics_history=[],
         scenario_title=scenario_title,
         scenario_description=scenario_description,
         scenario_id=scenario_id,
+        rubric_profile=profile or {},
         obvq_state=OBVQState(),
         role_map=role_map,
     )

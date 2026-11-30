@@ -93,6 +93,7 @@ def init_db():
                     title       TEXT NOT NULL,
                     description TEXT NOT NULL,
                     level       INTEGER DEFAULT 2,
+                    rubric_profile TEXT DEFAULT NULL,
                     created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime')),
                     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
                 );
@@ -102,6 +103,7 @@ def init_db():
                     title       TEXT NOT NULL,
                     description TEXT NOT NULL,
                     level       INTEGER DEFAULT 2,
+                    rubric_profile TEXT DEFAULT NULL,
                     created_by  TEXT DEFAULT '',
                     created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
                 );
@@ -112,6 +114,7 @@ def init_db():
                     name        TEXT NOT NULL,
                     role        TEXT DEFAULT '',
                     role_name   TEXT DEFAULT '',
+                    personality TEXT DEFAULT '{}',
                     created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime')),
                     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
                 );
@@ -121,6 +124,7 @@ def init_db():
                     name        TEXT NOT NULL,
                     role        TEXT DEFAULT '',
                     role_name   TEXT DEFAULT '',
+                    personality TEXT DEFAULT '{}',
                     created_by  TEXT DEFAULT '',
                     created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
                 );
@@ -180,6 +184,16 @@ def init_db():
             conn.execute("ALTER TABLE shared_participants ADD COLUMN role TEXT DEFAULT ''")
         except sqlite3.OperationalError:
             pass
+        for table in ("user_participants", "shared_participants"):
+            try:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN personality TEXT DEFAULT '{{}}'")
+            except sqlite3.OperationalError:
+                pass
+        for table in ("user_scenarios", "shared_scenarios"):
+            try:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN rubric_profile TEXT DEFAULT NULL")
+            except sqlite3.OperationalError:
+                pass
         conn.commit()
     finally:
         conn.close()
@@ -766,14 +780,36 @@ def delete_shared_intervention(intervention_id: str) -> bool:
 
 # ── 情景 ──
 
+def _serialize_rubric_profile(profile: Optional[dict]) -> Optional[str]:
+    if profile is None:
+        return None
+    return json.dumps(profile, ensure_ascii=False, sort_keys=True)
+
+
+def _deserialize_rubric_profile(raw) -> Optional[dict]:
+    if not raw:
+        return None
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _scenario_row(row) -> Dict:
+    item = dict(row)
+    item["rubric_profile"] = _deserialize_rubric_profile(item.get("rubric_profile"))
+    return item
+
+
 def get_user_scenarios(user_id: str) -> List[Dict]:
     conn = get_conn()
     try:
         rows = conn.execute(
-            "SELECT id, title, description, level, created_at FROM user_scenarios WHERE user_id = ? ORDER BY created_at DESC",
+            "SELECT id, title, description, level, rubric_profile, created_at FROM user_scenarios WHERE user_id = ? ORDER BY created_at DESC",
             (user_id,)
         ).fetchall()
-        return [dict(r) for r in rows]
+        return [_scenario_row(r) for r in rows]
     finally:
         conn.close()
 
@@ -782,37 +818,65 @@ def get_shared_scenarios() -> List[Dict]:
     conn = get_conn()
     try:
         rows = conn.execute(
-            "SELECT id, title, description, level, created_at FROM shared_scenarios ORDER BY created_at DESC"
+            "SELECT id, title, description, level, rubric_profile, created_at FROM shared_scenarios ORDER BY created_at DESC"
         ).fetchall()
-        return [dict(r) for r in rows]
+        return [_scenario_row(r) for r in rows]
     finally:
         conn.close()
 
 
-def create_user_scenario(user_id: str, scenario_id: str, title: str, description: str, level: int = 2) -> Dict:
+def get_user_scenario(user_id: str, scenario_id: str) -> Optional[Dict]:
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            "SELECT id, title, description, level, rubric_profile, created_at FROM user_scenarios WHERE id = ? AND user_id = ?",
+            (scenario_id, user_id)
+        ).fetchone()
+        return _scenario_row(row) if row else None
+    finally:
+        conn.close()
+
+
+def get_shared_scenario(scenario_id: str) -> Optional[Dict]:
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            "SELECT id, title, description, level, rubric_profile, created_at FROM shared_scenarios WHERE id = ?",
+            (scenario_id,)
+        ).fetchone()
+        return _scenario_row(row) if row else None
+    finally:
+        conn.close()
+
+
+def create_user_scenario(user_id: str, scenario_id: str, title: str, description: str,
+                         level: int = 2, rubric_profile: dict = None) -> Dict:
     conn = get_conn()
     try:
         conn.execute(
-            "INSERT INTO user_scenarios (id, user_id, title, description, level) VALUES (?, ?, ?, ?, ?)",
-            (scenario_id, user_id, title, description, level)
+            "INSERT INTO user_scenarios (id, user_id, title, description, level, rubric_profile) VALUES (?, ?, ?, ?, ?, ?)",
+            (scenario_id, user_id, title, description, level, _serialize_rubric_profile(rubric_profile))
         )
         conn.commit()
-        return {"id": scenario_id, "title": title, "description": description, "level": level}
+        return {"id": scenario_id, "title": title, "description": description,
+                "level": level, "rubric_profile": rubric_profile}
     except sqlite3.IntegrityError:
         raise ValueError("情景ID已存在")
     finally:
         conn.close()
 
 
-def create_shared_scenario(scenario_id: str, title: str, description: str, level: int = 2, created_by: str = "") -> Dict:
+def create_shared_scenario(scenario_id: str, title: str, description: str, level: int = 2,
+                           created_by: str = "", rubric_profile: dict = None) -> Dict:
     conn = get_conn()
     try:
         conn.execute(
-            "INSERT INTO shared_scenarios (id, title, description, level, created_by) VALUES (?, ?, ?, ?, ?)",
-            (scenario_id, title, description, level, created_by)
+            "INSERT INTO shared_scenarios (id, title, description, level, rubric_profile, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+            (scenario_id, title, description, level, _serialize_rubric_profile(rubric_profile), created_by)
         )
         conn.commit()
-        return {"id": scenario_id, "title": title, "description": description, "level": level}
+        return {"id": scenario_id, "title": title, "description": description,
+                "level": level, "rubric_profile": rubric_profile}
     except sqlite3.IntegrityError:
         raise ValueError("情景ID已存在")
     finally:
@@ -820,7 +884,8 @@ def create_shared_scenario(scenario_id: str, title: str, description: str, level
 
 
 def update_user_scenario(user_id: str, scenario_id: str, title: str = None,
-                          description: str = None, level: int = None) -> bool:
+                          description: str = None, level: int = None,
+                          rubric_profile: dict = None) -> bool:
     conn = get_conn()
     try:
         row = conn.execute(
@@ -828,26 +893,30 @@ def update_user_scenario(user_id: str, scenario_id: str, title: str = None,
         ).fetchone()
         if not row:
             return False
-        _do_update_scenario(conn, "user_scenarios", scenario_id, user_id, title, description, level)
+        _do_update_scenario(conn, "user_scenarios", scenario_id, user_id,
+                            title, description, level, rubric_profile)
         return True
     finally:
         conn.close()
 
 
 def update_shared_scenario(scenario_id: str, title: str = None,
-                            description: str = None, level: int = None) -> bool:
+                            description: str = None, level: int = None,
+                            rubric_profile: dict = None) -> bool:
     conn = get_conn()
     try:
         row = conn.execute("SELECT id FROM shared_scenarios WHERE id = ?", (scenario_id,)).fetchone()
         if not row:
             return False
-        _do_update_scenario(conn, "shared_scenarios", scenario_id, None, title, description, level)
+        _do_update_scenario(conn, "shared_scenarios", scenario_id, None,
+                            title, description, level, rubric_profile)
         return True
     finally:
         conn.close()
 
 
-def _do_update_scenario(conn, table: str, scenario_id: str, user_id, title, description, level):
+def _do_update_scenario(conn, table: str, scenario_id: str, user_id, title, description,
+                        level, rubric_profile):
     updates, params = [], []
     for col, val in [("title", title), ("description", description)]:
         if val is not None:
@@ -856,6 +925,9 @@ def _do_update_scenario(conn, table: str, scenario_id: str, user_id, title, desc
     if level is not None:
         updates.append("level = ?")
         params.append(level)
+    if rubric_profile is not None:
+        updates.append("rubric_profile = ?")
+        params.append(_serialize_rubric_profile(rubric_profile))
     if not updates:
         return
     params.append(scenario_id)

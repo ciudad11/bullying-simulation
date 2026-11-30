@@ -10,6 +10,7 @@ from .behavior_constraints import apply_behavior_constraints
 from .llm_client import (get_preset_response, build_preset_context, tendency_pool_key,
                          pick_variant_index)
 from .graph_builder import get_llm_client
+from .rubric_profile import STATE_LEVELS
 
 import re  # 导入正则表达式模块，用于过滤思考内容
 
@@ -57,6 +58,20 @@ def _get_global_am():
 # ============================================================
 # Supervisor node logic
 # ============================================================
+
+def _offline_level(state: SharedState, agent_id: str) -> int:
+    profile = getattr(state, "rubric_profile", None)
+    levels = profile.get("levels") if isinstance(profile, dict) else {}
+    dimension = "D" if agent_id == "victim" else "A"
+    level = levels.get(dimension) if isinstance(levels, dict) else None
+    if isinstance(level, bool) or not isinstance(level, int):
+        return state.level
+    value = state.victim_distress if dimension == "D" else state.attack_severity
+    for index in range(5):
+        if value <= STATE_LEVELS[dimension][index]:
+            return index + 1
+    return 5
+
 
 def _supervisor_logic(state: SharedState) -> dict:
     """Main supervisor: decides who speaks, checks termination"""
@@ -529,17 +544,30 @@ def _agent_logic(state: SharedState, agent_id: str,
     # 任务#50：槽位上下文必须先于 pool_key/序号构造，因为「人设立场 + 当前情景道具」
     # 会改变可选池大小；pick 与 render 必须共用同一口径，否则序号取模撞车。
     last_other = _last_other_message(state, agent_id)
+    existing_text = "\n".join(m.content for m in state.messages)
+    history_mentioned = any(mark in existing_text for mark in
+                            ("以前也发生过", "之前也有过", "之前也见过", "最近总是这样", "反复很久"))
+    relation_mentioned = any(mark in existing_text for mark in
+                             ("我说了算", "说得上话", "不敢不听", "不敢轻易拒绝", "很难拒绝",
+                              "很难当面拒绝", "不想惹麻烦"))
+    impairment_mentioned = any(mark in existing_text for mark in
+                               ("难以正常学习", "很难正常学习", "无法正常学习", "很难正常上学"))
+    offline_level = _offline_level(state, agent_id)
     slot_context = build_preset_context(
-        agent_id=agent_id, level=state.level, agent_name=agent_name,
+        agent_id=agent_id, level=offline_level, agent_name=agent_name,
         other_name=(last_other.sender_name if last_other else ""),
         other_content=(last_other.content if last_other else ""),
         scenario_text=f"{state.scenario_title or ''} {state.scenario_description or ''}",
         persona=_session_persona(state, agent_id),
+        rubric_profile=getattr(state, "rubric_profile", None),
+        history_mentioned=history_mentioned,
+        relation_mentioned=relation_mentioned,
+        impairment_mentioned=impairment_mentioned,
     )
-    pool_key = tendency_pool_key(tendency, state.level, agent_id)
+    pool_key = tendency_pool_key(tendency, offline_level, agent_id)
     used_indices = [d.get("variant_index") for d in state.decision_log
                     if d.get("pool_key") == pool_key and isinstance(d.get("variant_index"), int)]
-    variant_index = pick_variant_index(tendency, state.level, used_indices, agent_id,
+    variant_index = pick_variant_index(tendency, offline_level, used_indices, agent_id,
                                       slot_context)
     evidence["pool_key"] = pool_key
     evidence["variant_index"] = variant_index
@@ -559,7 +587,7 @@ def _agent_logic(state: SharedState, agent_id: str,
         msg_dicts = [m.to_dict() for m in state.get_recent_messages(6)]
         context = build_conversation_context(msg_dicts)
         prompt = build_system_prompt(
-            agent_id, state.level, context,
+            agent_id, offline_level, context,
             scenario_title=state.scenario_title,
             scenario_description=state.scenario_description,
             role_map=state.role_map,
@@ -568,6 +596,7 @@ def _agent_logic(state: SharedState, agent_id: str,
             victim_distress=state.victim_distress,
             decision=raw_decision,
             reaction_tendency=tendency,
+            rubric_profile=getattr(state, "rubric_profile", None),
         )
         try:
             # 本轮已出现的发言：不再截 60 字，模型要能引用/反驳对方原话
@@ -627,7 +656,7 @@ def _agent_logic(state: SharedState, agent_id: str,
             response = None
 
     if response is None:
-        response = get_preset_response(agent_id, state.level, reaction_tendency=tendency,
+        response = get_preset_response(agent_id, offline_level, reaction_tendency=tendency,
                                        used=used_indices, context=slot_context)
         evidence["kept_len"] = _net_len(response)
     evidence["produced_message"] = True
