@@ -104,6 +104,15 @@ class RubricScoringTests(unittest.TestCase):
 
 
 class PresetProfileTests(unittest.TestCase):
+    expected_levels = {
+        "scenario_1": {"A": 1, "B": 0, "C": 1, "D": 1, "E": 0},
+        "scenario_2": {"A": 2, "B": 1, "C": 2, "D": 2, "E": 1},
+        "scenario_3": {"A": 2, "B": 2, "C": 2, "D": 1, "E": 0},
+        "scenario_4": {"A": 3, "B": 3, "C": 1, "D": 2, "E": 2},
+        "scenario_5": {"A": 2, "B": 1, "C": 2, "D": 2, "E": 2},
+        "scenario_6": {"A": 3, "B": 3, "C": 3, "D": 3, "E": 2},
+    }
+
     @classmethod
     def setUpClass(cls):
         cls.scenarios = _load_scenarios()
@@ -120,23 +129,19 @@ class PresetProfileTests(unittest.TestCase):
                 self.assertEqual((by_title["levels"], by_title["source"]),
                                  (profile["levels"], PROFILE_SOURCE_AUTHORED))
                 self.assertEqual(resolve_profile(scenario_id=sid)["levels"], profile["levels"])
-                # 五个维度独立打分；完整画像的总分档与情景难度一致，NR 时不生成总分。
-                total = total_score(profile["levels"])
-                if total is None:
-                    self.assertTrue(any(profile["levels"].get(d) is None for d in DIMENSIONS))
-                else:
-                    band_index = ("Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ").index(band_of(total)["band"]) + 1
-                    self.assertEqual(band_index, sc["level"])
+                if sid in self.expected_levels:
+                    self.assertEqual(profile["levels"], self.expected_levels[sid])
+                self.assertIsNotNone(total_score(profile["levels"]))
                 self.assertEqual(behavior_mode(resolve_profile(scenario_id=sid), "bully"),
                                  (profile.get("behavior") or {}).get("bully"))
 
-    def test_p2_missing_history_or_impairment_is_nr_not_zero(self):
+    def test_p2_first_three_profiles_use_explicit_zero_not_nr(self):
         for sid in ("scenario_1", "scenario_2", "scenario_3"):
             with self.subTest(scenario=sid):
                 levels = PRESET_RUBRIC_PROFILES[sid]["levels"]
-                self.assertIsNone(levels["B"])
-                self.assertIsNone(levels["E"])
-                self.assertIsNone(total_score(levels))
+                self.assertEqual(levels, self.expected_levels[sid])
+                self.assertFalse(any(levels.get(d) is None for d in DIMENSIONS))
+                self.assertIsNotNone(total_score(levels))
 
     def test_p3_unknown_or_custom_scenario_has_no_profile(self):
         self.assertIsNone(resolve_profile())

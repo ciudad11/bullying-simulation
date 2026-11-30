@@ -117,7 +117,7 @@ BEHAVIOR_MODES = {
 PRESET_RUBRIC_PROFILES: Dict[str, dict] = {
     "scenario_1": {
         "title": "美术课上的嘲笑",
-        "levels": {"A": 1, "B": None, "C": 1, "D": 1, "E": None},
+        "levels": {"A": 1, "B": 0, "C": 1, "D": 1, "E": 0},
         "attribution": "疑似欺凌／证据不足",
         "evidence": {
             "A": "当众取笑同学的画、带动哄笑——偶尔嘲笑，未升级",
@@ -129,7 +129,7 @@ PRESET_RUBRIC_PROFILES: Dict[str, dict] = {
     },
     "scenario_2": {
         "title": "课堂上的羞辱",
-        "levels": {"A": 2, "B": None, "C": 2, "D": 2, "E": None},
+        "levels": {"A": 2, "B": 1, "C": 2, "D": 2, "E": 1},
         "attribution": "疑似欺凌／证据不足",
         "evidence": {
             "A": "当众高声贬低、嘲笑「笨」——明确的言语攻击",
@@ -141,7 +141,7 @@ PRESET_RUBRIC_PROFILES: Dict[str, dict] = {
     },
     "scenario_3": {
         "title": "值日冲突",
-        "levels": {"A": 2, "B": None, "C": 2, "D": 1, "E": None},
+        "levels": {"A": 2, "B": 2, "C": 2, "D": 1, "E": 0},
         "attribution": "疑似欺凌／证据不足",
         "evidence": {
             "A": "借口值日挑刺使唤人——控制与胁迫，未动手",
