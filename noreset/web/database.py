@@ -12,7 +12,6 @@ import secrets
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional, List, Dict
-from threading import Lock
 
 
 # ============================================================
@@ -27,15 +26,20 @@ DB_PATH = DB_DIR / "data.db"
 # 连接管理
 # ============================================================
 
-_write_lock = Lock()
-
-
 def get_conn() -> sqlite3.Connection:
-    """获取数据库连接（自动创建目录）"""
+    """获取数据库连接（自动创建目录）
+
+    每次调用新开一条连接：会话跑在线程池里，多个用户可能同时写日志/报告快照，
+    连接不能跨线程复用。busy_timeout 让并发写在 5s 内自行排队，而不是立刻抛
+    "database is locked"；synchronous=NORMAL 是 WAL 下的推荐档位，每次 commit
+    不再全量 fsync，多人并行落盘时开销明显更低。
+    """
     DB_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 

@@ -1,0 +1,21 @@
+# natapp 配置：复制为 natapp.conf 后填入你自己的值（natapp.conf 已加入 .gitignore，切勿提交）
+# authtoken 在 https://natapp.cn/tunnel/lists 复制，一条隧道对应一个本地端口
+#
+# 本地端口在 natapp 后台配置，不在这里配：
+#   natapp v3 客户端只接受 -authtoken / -config / -log / -loglevel / -service，
+#   没有 -addr。传 -addr 会被判为「flag provided but not defined」并立刻退出。
+#   所以每条隧道必须在 https://natapp.cn/tunnel/lists 的后台里把「本地端口」填对：
+#   5000 那条填 5000，5001 那条填 5001（后台只认端口号/IP:端口，填 localhost 会解析失败）。
+# 本服务实际监听 0.0.0.0:5000 / 0.0.0.0:5001，127.0.0.1 可达，不需要改 run.py
+# 下面的 ADDR_ 仅用于脚本回显「后台应该填什么」，不会传给客户端。
+
+# 5000 = fin_ver（正式版）
+TOKEN_5000=
+ADDR_5000=
+
+# 5001 = noreset（不重置版），不需要就留空 TOKEN
+TOKEN_5001=
+ADDR_5001=
+
+# natapp.exe 的绝对路径；留空则自动找 <项目>\natapp\natapp.exe、<项目>\natapp.exe、PATH
+NATAPP_EXE=

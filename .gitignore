@@ -1,5 +1,9 @@
 # === 密钥与本地配置（严禁入库） ===
 .env
+natapp.conf
+natapp/
+cloudflare.conf
+
 *.db
 *.db-shm
 *.db-wal
@@ -25,3 +29,4 @@ venv/
 
 # === 测试临时浏览器配置目录 ===
 _edge_*/
+

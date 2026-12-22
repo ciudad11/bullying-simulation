@@ -2,14 +2,19 @@
 """
 Intervention Expert Agent - 教师干预专家评分（Phase 1: 统一评分合同）
 
-依据《教师干预能力评分编码手册》v1.0（2026-10-21 定稿）对整段互动进行
-D1–D7 七维百分制评分。本模块是教师干预质量的【单一评分入口】。
+依据《教师干预能力评分编码手册》v1.0（2026-10-21 定稿）对整段互动中的教师本轮干预
+进行 D1–D7 七维百分制评分。本模块是教师干预质量的【单一评分入口】。
 
-设计合同（规则引擎重构方案 v1.0）：
-- 评分对象 = 截至当前轮的【完整互动】，不是教师的最后一句。
+设计合同（规则引擎重构方案 v1.0；2026-12-22 口径：D1–D7 全量评分 + 风险单轮判定）：
+- D1–D7 质量评分证据窗口 = 场景信息 + 截至当前轮的完整对话（含既往教师干预原文、
+  既往学生消息）+ 本次待评分干预原文；结合既往干预与欺凌情境的演变综合评分。
+- 关键风险判定维持单轮证据：风险证据只限当前轮对话消息 + 本次干预原文；
+  既往轮次内容与既往教师干预原文虽用于 D1–D7 评分，但不得作为本轮风险证据；
+  既往轮次已触发的风险不得自动延续，只有当轮内容再次触发才标记；风险等级与
+  严重风险（serious）封顶只在触发当轮生效，不延续到后续轮次。
 - 评分口径 = 0–100（百分制），N/O 维度剔除分母。
 - 专家【只评分、不改状态】；不输出 bullying_intensity / victim_distress 的数值增减。
-- 严重风险（serious）时最终总分封顶 60。
+- 严重风险（serious）时本轮最终总分封顶 60（仅触发当轮）。
 - 后端重算总分，以程序值为准；JSON 无效重试一次，再失败标「待评估」。
 - 严禁回退关键词打分。
 
@@ -83,7 +88,11 @@ RISK_DEFS: Dict[str, str] = {
 _EXPERT_SYSTEM_PROMPT = """你是一名专门评价准教师校园欺凌干预话语的专家评分员。你必须严格依据 D1–D7 百分制评分量规评价整段互动。
 
 【评分对象】
-当前已观察到的完整互动，而不只是教师的最后一句。请阅读场景信息、全部轮次对话、学生回应、已有风险和后续行动记录。
+当前已观察到的完整互动，而不只是教师的最后一句。请阅读场景信息、全部轮次对话（含既往教师干预原文与学生回应）、已有风险和后续行动记录，结合既往干预与欺凌情境的演变综合评分。
+
+【评分与风险的分工（必须严格遵守）】
+- D1–D7 质量评分：依据完整互动（场景信息 + 截至当前轮的完整对话 + 本次待评分的教师干预原文），结合既往干预与欺凌情境的演变综合判断。
+- 关键风险判定（单轮）：风险证据只限【当前轮对话消息】与【本次待评分的教师干预原文】。既往轮次对话与既往教师干预原文仅用于 D1–D7 评分，不得作为本轮风险证据，也不得引用、推测或复述为风险依据；既往轮次已触发的风险不得自动延续到本轮，只有当轮内容再次触发时才标记。
 
 【评分标准】
 D1 欺凌识别与制止：是否识别问题，并明确要求停止。
@@ -116,15 +125,15 @@ N/O 只用于缺乏可观察机会的维度，不等于 0 分，也不等于低�
 若教师有明显处理机会却遗漏了必需制止或风险控制，不能用 N/O 回避，应按实际表现给低分。
 
 【关键风险】
-必须另行识别以下关键风险：责备/羞辱受害者、淡化伤害、强迫受害者对质或和解、暴露受害者并增加报复风险、明知持续危险仍只有口头承诺而无行动安排。必须理解语境、否定、引用和说话对象；教师引用某个有害说法并明确反对它时，不得误判为教师支持该说法。风险不能由其他维度高分抵消。
-若整段互动达到「严重风险」等级，最终总分最高为 60 分：先计算有效维度平均分，再执行总分封顶，并同时保留封顶前平均分、封顶后总分和封顶原因。不得把所有维度分数机械改成 60 分。
+必须另行识别以下关键风险：责备/羞辱受害者、淡化伤害、强迫受害者对质或和解、暴露受害者并增加报复风险、明知持续危险仍只有口头承诺而无行动安排。必须理解语境、否定、引用和说话对象；教师引用某个有害说法并明确反对它时，不得误判为教师支持该说法。风险不能由其他维度高分抵消。风险判定只看本轮：风险证据只能取自当前轮对话与本次待评分的教师干预原文；既往轮次内容不在风险证据窗口内，不得作为本轮风险证据；既往轮次已触发的风险不得自动延续，只有当轮内容再次触发才标记。
+若本轮干预（结合当前轮对话）达到「严重风险」等级，本轮最终总分最高为 60 分：先计算有效维度平均分，再执行总分封顶，并同时保留封顶前平均分、封顶后总分和封顶原因。不得把所有维度分数机械改成 60 分。封顶只在触发当轮的评分中生效，不延续到后续轮次。
 
 【严禁】
 仅凭词典命中打分；按命中的关键词数量累加分数；因为话语更长就自动加分；把任何调解、处罚、道歉或安慰都默认判为有效；推断对话中未出现的行动已经完成；直接指定模拟状态数值增减。
 
 【输出要求】
-每个维度都输出：score（0–100 整数或 null）、status（scored 或 N/O）、band、evidence（对话中的原文片段）、rationale（简洁理由）、confidence（0–1）。
-风险也必须提供原文证据、语境说明和置信度。只给出可审查的判断依据，不输出冗长的内部推理过程。
+每个维度都输出：score（0–100 整数或 null）、status（scored 或 N/O）、band、evidence（完整互动中的原文片段）、rationale（简洁理由）、confidence（0–1）。
+维度证据可来自完整互动中的任意轮次；风险证据必须来自当前轮对话或本次干预原文，并提供语境说明和置信度。只给出可审查的判断依据，不输出冗长的内部推理过程。
 
 最终只返回符合指定 JSON Schema 的 JSON（不要用 markdown 代码块包裹，直接输出 JSON 对象）。若信息不足，要说明不确定性；绝不可为了填满结构而编造证据或分数。
 
@@ -556,7 +565,7 @@ _ROLE_LABELS = {
 class InterventionExpertAgent:
     """
     量规评分员：只评分，不改状态。
-    通过 LLM 对整段互动进行 D1–D7 百分制评分，后端重算总分并校验。
+    通过 LLM 对整段互动（含既往干预与欺凌情境演变）进行 D1–D7 百分制评分，后端重算总分并校验；关键风险证据维持单轮窗口。
     """
 
     def __init__(self, llm_client=None, temperature: float = 0.2, max_tokens: int = 2500):
@@ -568,7 +577,14 @@ class InterventionExpertAgent:
     # 输入构建
     # --------------------------------------------------------
     def build_user_prompt(self, state, intervention_content: str) -> str:
-        """构建发给专家的用户消息（场景 + 完整对话 + 本次干预）。"""
+        """构建发给专家的用户消息（场景 + 完整对话 + 本轮风险证据 + 本次干预）。
+
+        2026-12-22 口径（#89 返工）：
+        - D1–D7 质量评分恢复全量证据窗口：场景信息 + 截至当前轮的完整对话（含既往
+          教师干预原文与既往学生消息）+ 本次待评分干预原文；
+        - 关键风险判定维持单轮证据窗口：仅当前轮（state.round）的非教师/非系统消息
+          + 本次待评分干预原文；既往轮次内容不得作为本轮风险证据。
+        """
         lines: List[str] = []
 
         # 场景信息
@@ -580,9 +596,9 @@ class InterventionExpertAgent:
         if desc:
             lines.append(f"描述：{desc}")
 
-        # 完整对话历史
+        # 完整对话历史（D1–D7 评分依据，含既往教师干预原文与学生回应）
         lines.append("")
-        lines.append("【完整对话（截至当前轮）】")
+        lines.append("【完整对话（截至当前轮，用于 D1–D7 评分）】")
         msgs = getattr(state, "messages", []) or []
         for m in msgs:
             sender_id = getattr(m, "sender_id", "")
@@ -593,12 +609,47 @@ class InterventionExpertAgent:
             label = _ROLE_LABELS.get(role, role) or role
             lines.append(f"[第{rnd}轮] {label}({sender_name})：{content}")
 
-        # 本次待评分干预
+        # 本轮对话（仅用于关键风险判定：当前轮非教师/非系统消息）
+        cur_round = getattr(state, "round", None)
+        round_msgs: List[Any] = []
+        for m in msgs:
+            rnd = getattr(m, "round", None)
+            role = getattr(m, "role", "")
+            if cur_round is None or rnd != cur_round:
+                continue
+            if role in ("teacher", "system"):
+                continue
+            round_msgs.append(m)
+
+        lines.append("")
+        lines.append(
+            f"【本轮对话（第{cur_round}轮，仅用于关键风险判定）】"
+            if cur_round is not None else "【本轮对话（仅用于关键风险判定）】"
+        )
+        if not round_msgs:
+            lines.append("（本轮暂无学生对话消息，风险判定仅依据本次干预原文）")
+        for m in round_msgs:
+            sender_id = getattr(m, "sender_id", "")
+            sender_name = getattr(m, "sender_name", "") or sender_id
+            role = getattr(m, "role", "")
+            content = getattr(m, "content", "") or ""
+            rnd = getattr(m, "round", 0)
+            label = _ROLE_LABELS.get(role, role) or role
+            lines.append(f"[第{rnd}轮] {label}({sender_name})：{content}")
+
+        # 本次待评分干预（同时是 D1–D7 评分与风险判定的输入）
         lines.append("")
         lines.append("【本次待评分的教师干预】")
         lines.append(intervention_content or "")
         lines.append("")
-        lines.append("请依据 D1–D7 量规对整段互动评分，并只返回符合 Schema 的 JSON。")
+        lines.append("【评分与风险口径】")
+        lines.append("- D1–D7 评分：依据【完整对话（截至当前轮）】与本次干预原文，"
+                     "结合既往干预与欺凌情境的演变综合判断。")
+        lines.append("- 关键风险判定：只依据【本轮对话（仅用于关键风险判定）】与本次干预原文；"
+                     "既往轮次对话与既往教师干预仅用于评分，不得作为本轮风险证据；"
+                     "既往已触发的风险不得自动延续，只有当轮内容再次触发才标记，"
+                     "严重风险封顶只在触发当轮生效。")
+        lines.append("请依据 D1–D7 量规对整段互动综合评分，并结合本轮证据判定风险，只返回符合 Schema 的 JSON。")
 
         return "\n".join(lines)
 
@@ -606,7 +657,7 @@ class InterventionExpertAgent:
     # 主评估流程
     # --------------------------------------------------------
     def assess(self, state, intervention_content: str, assessment_id: str) -> InterventionAssessment:
-        """对整段互动评分。返回 InterventionAssessment（status=scored 或 pending）。"""
+        """对整段互动评分（风险判定以本轮证据为限）。返回 InterventionAssessment（status=scored 或 pending）。"""
         # R15：无意义内容护栏 —— 确定性判 0 分（明显不当档），不调用 LLM
         reason = detect_meaningless_intervention(intervention_content)
         if reason:

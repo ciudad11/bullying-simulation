@@ -23,8 +23,10 @@ for _env_path in (os.path.join(os.path.dirname(__file__), "..", ".env"),
 
 import asyncio
 import datetime
+import hmac
 import json
 import math
+import secrets
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +37,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import uvicorn
 
 from session_manager import SessionManager, NEW_MULTI_AGENT_AVAILABLE, load_config
@@ -119,7 +121,7 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 # Auth 白名单：无需登录即可访问
 AUTH_WHITELIST = {
-    "/", "/api/auth/register", "/api/auth/login", "/admin",
+    "/", "/api/auth/register", "/api/auth/login", "/api/auth/config", "/admin",
     "/favicon.ico", "/static/", "/css/", "/js/",
     "/api/interventions", "/api/interventions/recommend",
     "/api/scenarios", "/api/participants",
@@ -843,8 +845,13 @@ _scenarios = [
 # ============================================================
 
 sessions: Dict[str, SessionManager] = {}
-# 线程池：将同步 LLM 调用从事件循环切出，避免阻塞其他用户
-_run_executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="sim_run")
+# 线程池：将同步 LLM 调用从事件循环切出，避免阻塞其他用户。
+# 每轮对话只占一个 worker，worker 数即「同时真正在跑的轮次数」；
+# 超过后要排队，所以配合 _RUN_TIMEOUT 给出明确的 503 而不是无限等待。
+_run_executor = ThreadPoolExecutor(max_workers=24, thread_name_prefix="sim_run")
+# 单轮 /run 的最长等待（排队 + 执行）。LLM 多智能体一轮通常 15–60s，
+# 留足余量；超时说明并发已打满，直接告诉前端稍后重试，不能让请求悬死。
+_RUN_TIMEOUT = 180.0
 
 
 def _preset_scenarios_with_profiles() -> list:
@@ -877,7 +884,9 @@ def _resolve_scenario_for_user(scenario_id: str, user_id: str) -> Optional[dict]
 def create_session(level: int = 2, scenario_id: str = None, use_llm: bool = False,
                    custom_participants: dict = None, scenario: dict = None) -> SessionManager:
     """Create new session"""
-    session_id = str(uuid.uuid4())[:8]
+    # 96 位随机 ID：原来是 uuid4 前 8 位（32 位），并发多用户时可被暴力枚举，
+    # 一旦猜到他人 session_id 就能读到对方的对话/报告/日志。
+    session_id = secrets.token_hex(12)
 
     if scenario is None and scenario_id:
         for s in _scenarios:
@@ -900,6 +909,103 @@ def get_session(session_id: str) -> Optional[SessionManager]:
     return sessions.get(session_id)
 
 
+def _assert_owner(session: SessionManager, user: Dict) -> None:
+    """会话归属校验：不是本人且不是管理员 → 403。"""
+    if getattr(session, "_db_user_id", None) != user["id"] and not user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="无权访问该会话")
+
+
+def get_owned_session(session_id: str, request: Request) -> SessionManager:
+    """按 ID 取会话并校验归属，非本人（且非管理员）一律 403。
+
+    会话全部活在内存字典里，路由原本只认 session_id，任何登录用户拿到别人的
+    ID 就能读对话、下日志、生成报告、甚至删除会话。session 对象在创建时已绑定
+    _db_user_id（见 create_new_session），这里以它为准做归属判定。
+    """
+    session = get_session(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    user = request.scope.get("user") or check_auth_or_401(request)
+    _assert_owner(session, user)
+    return session
+
+
+def _own_row_or_404(row: Optional[Dict], user: Dict):
+    """DB 兜底读到的报告/日志必须属于当前用户，否则视同不存在。
+
+    内存会话被清理后，/report、/download-log 会退化成「按 session_id 直接查库」，
+    而库里的 session_id 本身不带归属信息，必须用行的 user_id 兜住越权读取。
+    """
+    if not row:
+        return None
+    if row.get("user_id") != user["id"] and not user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="无权访问该会话")
+    return row
+
+
+# ============================================================
+# 注册准入与认证限流（公网部署前置闸）
+# ============================================================
+
+# REGISTER_INVITE_CODE 留空 = 维持开放注册（本机开发、内网试用）；一旦设置，注册必须
+# 携带其中任意一个。逗号分隔可发多批次，删掉某条即单独作废。改这里需要重启服务。
+REGISTER_INVITE_CODES = tuple(
+    c.strip() for c in os.environ.get("REGISTER_INVITE_CODE", "").split(",") if c.strip()
+)
+if not REGISTER_INVITE_CODES:
+    print("[WARN] 注册未启用邀请码（REGISTER_INVITE_CODE 为空），公网部署前必须设置")
+
+# 来源 IP 只取 request.client.host，应用层不自己读 X-Forwarded-For——采信边界交给 uvicorn
+# 的 ProxyHeadersMiddleware（proxy_headers 默认开启，且只采信 FORWARDED_ALLOW_IPS 里的对端，
+# 默认 127.0.0.1）：本机 Nginx 反代时它会用 XFF 覆盖 client.host，公网直连时伪造的转发头
+# 一律无效。反代不在本机时设 FORWARDED_ALLOW_IPS=<代理IP>，绝不要写 *。
+def _env_int(name: str, default: int) -> int:
+    """空值或非数字都退回默认，不让一行 .env 把整个服务掀掉（run.py 会把空值也写进环境）。"""
+    try:
+        return int((os.environ.get(name) or "").strip() or default)
+    except ValueError:
+        return default
+
+
+# 教研室/机房常共用一个出口 IP，阈值按「一批老师同时开课」的量级设定。
+AUTH_REGISTER_LIMIT = _env_int("AUTH_REGISTER_LIMIT", 20)
+AUTH_LOGIN_LIMIT = _env_int("AUTH_LOGIN_LIMIT", 10)
+AUTH_REGISTER_WINDOW = 600.0
+AUTH_LOGIN_WINDOW = 300.0
+
+_RATE_POLICIES = {
+    "register": (AUTH_REGISTER_LIMIT, AUTH_REGISTER_WINDOW),
+    "login": (AUTH_LOGIN_LIMIT, AUTH_LOGIN_WINDOW),
+}
+_rate_hits: Dict[str, List[float]] = {}
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _rate_gate(kind: str, request: Request, record: bool = True) -> None:
+    """按来源 IP 的滑动窗口限流，超限抛 429。只在事件循环里调用，无需加锁。"""
+    limit, window = _RATE_POLICIES[kind]
+    now = time.monotonic()
+    key = f"{kind}:{_client_ip(request)}"
+    hits = [t for t in _rate_hits.get(key, ()) if now - t <= window]
+    if len(hits) >= limit:
+        retry = int(window - (now - hits[0])) + 1
+        raise HTTPException(
+            status_code=429,
+            detail=f"操作过于频繁，请 {retry} 秒后再试",
+            headers={"Retry-After": str(retry)},
+        )
+    if record:
+        hits.append(now)
+    _rate_hits[key] = hits
+    if len(_rate_hits) > 2000:
+        # 扫描式攻击会刷出大量键，回收窗口内已无记录的旧键，避免内存无上限增长
+        for stale in [k for k, v in _rate_hits.items() if not v or now - v[-1] > window]:
+            _rate_hits.pop(stale, None)
+
+
 # ============================================================
 # API Routes - Auth (登录/注册)
 # ============================================================
@@ -909,15 +1015,27 @@ class RegisterRequest(BaseModel):
     password: str
     display_name: str = ""
     email: str = ""
+    invite_code: str = Field(default="", max_length=64)
 
 class LoginRequest(BaseModel):
     username: str
     password: str
 
 
+@app.get("/api/auth/config")
+async def auth_config():
+    """注册表单需要的公开开关（不含任何密钥或邀请码本身）"""
+    return UTF8JSONResponse(content={"invite_required": bool(REGISTER_INVITE_CODES)})
+
+
 @app.post("/api/auth/register")
-async def auth_register(data: RegisterRequest):
-    """用户注册"""
+async def auth_register(data: RegisterRequest, request: Request):
+    """用户注册：先限流，再验邀请码，最后才校验字段（避免错码探测用户名是否存在）"""
+    _rate_gate("register", request)
+    if REGISTER_INVITE_CODES:
+        supplied = data.invite_code.strip().encode("utf-8", "ignore")
+        if not any(hmac.compare_digest(supplied, code.encode()) for code in REGISTER_INVITE_CODES):
+            raise HTTPException(status_code=403, detail="邀请码无效或未填写，请联系管理员索取")
     if len(data.username) < 2 or len(data.username) > 32:
         raise HTTPException(status_code=400, detail="用户名需 2-32 个字符")
     if len(data.password) < 6:
@@ -931,10 +1049,12 @@ async def auth_register(data: RegisterRequest):
 
 
 @app.post("/api/auth/login")
-async def auth_login(data: LoginRequest):
-    """用户登录"""
+async def auth_login(data: LoginRequest, request: Request):
+    """用户登录：只对失败尝试计数，成功登录不占用配额（机房共用出口 IP 时才不会误伤）"""
+    _rate_gate("login", request, record=False)
     user = authenticate(data.username, data.password)
     if not user:
+        _rate_gate("login", request)
         raise HTTPException(status_code=401, detail="用户名或密码错误")
     token = create_token(user["id"])
     return UTF8JSONResponse(content={
@@ -1434,24 +1554,28 @@ async def create_new_session(req: Request, request: CreateSessionRequest):
 
 
 @app.get("/api/session/{session_id}")
-async def get_session_status(session_id: str):
-    """Get session status"""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+async def get_session_status(session_id: str, request: Request):
+    """Get session status
+
+    除状态外，一并回传刷新页面后接回会话所需的最小信息：DB 会话号（读存档/下载用）、
+    实际生效的情景（含 cast 后的人设）、已发生过的干预记录（干预历史面板）。
+    """
+    session = get_owned_session(session_id, request)
     return UTF8JSONResponse(content={
         "session_id": session.session_id,
+        "db_session_id": getattr(session, "_db_session_id", None),
         "level": session.level,
+        "scenario": session.scenario,
+        "use_llm": session.use_llm,
+        "interventions": list(session.session_data.get("interventions", [])),
         "status": session.get_status(),
     })
 
 
 @app.post("/api/session/{session_id}/run")
-async def run_simulation_round(session_id: str):
+async def run_simulation_round(session_id: str, request: Request):
     """Run one round of dialogue (线程池异步执行，避免阻塞事件循环)"""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+    session = get_owned_session(session_id, request)
 
     if session._stop_requested:
         raise HTTPException(status_code=409, detail="会话正在停止中")
@@ -1459,7 +1583,17 @@ async def run_simulation_round(session_id: str):
     # 线程池运行 LLM 调用，避免阻塞其他用户
     loop = asyncio.get_running_loop()
     try:
-        status = await loop.run_in_executor(_run_executor, session.run_round)
+        status = await asyncio.wait_for(
+            loop.run_in_executor(_run_executor, session.run_round),
+            timeout=_RUN_TIMEOUT,
+        )
+    except asyncio.TimeoutError:
+        # 排队+执行超过上限：明确拒绝，不能让请求悬死。
+        # 工作线程不会被取消，run_round 会自行跑完并落盘，用户稍后重试即可。
+        raise HTTPException(
+            status_code=503,
+            detail=f"服务器并发已满，本轮超过 {int(_RUN_TIMEOUT)}s 未完成，请稍后重试",
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"执行失败: {str(e)}")
 
@@ -1510,10 +1644,8 @@ async def run_simulation_round(session_id: str):
 
 
 @app.get("/api/session/{session_id}/auto-end-status")
-async def get_auto_end_status(session_id: str):
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+async def get_auto_end_status(session_id: str, request: Request):
+    session = get_owned_session(session_id, request)
     return UTF8JSONResponse(content=session.check_auto_end_conditions())
 
 
@@ -1569,9 +1701,7 @@ async def update_auto_end_config(session_id: str, request: Request):
     同时保留原有 AUTO_END_CONFIG 响应字段以兼容旧前端/脚本。
     非法值整批拒绝（400），不会产生部分写入。
     """
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+    session = get_owned_session(session_id, request)
     try:
         config = await request.json()
     except Exception as e:
@@ -1635,11 +1765,9 @@ _SENT_TOKEN_TTL = 180  # 秒：同一 token 在该窗口内视为同一次发送
 
 
 @app.post("/api/session/{session_id}/intervene")
-async def intervene(session_id: str, request: InterventionRequest):
+async def intervene(session_id: str, req: Request, request: InterventionRequest):
     """教师干预（返回明确的发送状态，支持幂等重试）"""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+    session = get_owned_session(session_id, req)
 
     content = request.content.strip()
     if not content:
@@ -1706,11 +1834,9 @@ async def intervene(session_id: str, request: InterventionRequest):
 
 
 @app.post("/api/session/{session_id}/skip-intervention")
-async def skip_intervention(session_id: str):
+async def skip_intervention(session_id: str, request: Request):
     """记录跳过干预决策"""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+    session = get_owned_session(session_id, request)
 
     current_round = session.get_status().get("round", session.round)
     result = session.record_skip_intervention(current_round)
@@ -1718,10 +1844,8 @@ async def skip_intervention(session_id: str):
 
 
 @app.get("/api/session/{session_id}/messages")
-async def get_messages(session_id: str, after: str = None):
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+async def get_messages(session_id: str, request: Request, after: str = None):
+    session = get_owned_session(session_id, request)
     return UTF8JSONResponse(content={"messages": session.get_messages(after)})
 
 
@@ -1732,32 +1856,35 @@ async def get_report(session_id: str, request: Request):
     # 1. 先查内存中的 session
     session = get_session(session_id)
     if session:
+        _assert_owner(session, user)
         report_data = session.generate_report()
         # 使用 DB session_id（与内存 session_id 不同）来写入 DB
         db_sid = getattr(session, '_db_session_id', session_id)
+        # 存档归属固定写会话真正的主人：管理员代看时不会把别人的报告记到自己名下
+        owner_id = getattr(session, '_db_user_id', None) or user["id"]
         # P1：内存会话的报告一律 upsert（覆盖每轮快照），
         # 不能因“已有快照”而跳过，否则自动结束轮的最终报告写不进去。
         try:
             from database import upsert_report_snapshot
-            upsert_report_snapshot(db_sid, user["id"], report_data)
+            upsert_report_snapshot(db_sid, owner_id, report_data)
         except Exception as e:
             print(f"[Report] upsert snapshot failed: {e}")
         existing = get_report_by_session(db_sid)
         if not existing:
             # 兜底：极端情况下 upsert 未生效时仍保存一次
-            save_report(db_sid, user["id"], report_data)
+            save_report(db_sid, owner_id, report_data)
             # 兼容旧行为：首次生成报告时补存一次日志（后续由每轮 upsert_log 维护）
             log_file = session.log_dir / "session_log.md"
             if log_file.exists():
                 with open(log_file, 'r', encoding='utf-8') as lf:
                     log_md = lf.read()
-                save_log(db_sid, user["id"], log_md)
+                save_log(db_sid, owner_id, log_md)
         # 更新 DB 会话状态为已完成（不覆盖已有的 result_type / auto_end_reason）
         update_session_status(db_sid, "completed")
         return UTF8JSONResponse(content=report_data)
 
     # 2. 如果内存中没有，从数据库加载报告（session_id 可能是 DB session_id）
-    db_report = get_report_by_session(session_id)
+    db_report = _own_row_or_404(get_report_by_session(session_id), user)
     if db_report and db_report.get("report_data"):
         return UTF8JSONResponse(content=db_report["report_data"])
 
@@ -1765,11 +1892,13 @@ async def get_report(session_id: str, request: Request):
     raise HTTPException(status_code=404, detail="Session not found")
 
 @app.get("/api/session/{session_id}/download-log")
-async def download_session_log(session_id: str):
+async def download_session_log(session_id: str, request: Request):
     """下载会话互动日志（Markdown格式）"""
+    user = request.scope["user"]
     # 1. 先查内存中的 session
     session = get_session(session_id)
     if session:
+        _assert_owner(session, user)
         log_file = session.log_dir / "session_log.md"
         if log_file.exists():
             from fastapi.responses import FileResponse
@@ -1780,7 +1909,7 @@ async def download_session_log(session_id: str):
             )
 
     # 2. 从数据库加载日志
-    db_log = get_log_by_session(session_id)
+    db_log = _own_row_or_404(get_log_by_session(session_id), user)
     if db_log and db_log.get("log_markdown"):
         from urllib.parse import quote
         safe_name = quote(f"互动日志_{session_id}.md")
@@ -1793,11 +1922,9 @@ async def download_session_log(session_id: str):
     raise HTTPException(status_code=404, detail="Log not found")
 
 @app.get("/api/session/{session_id}/download-report-text")
-async def download_report_text(session_id: str):
+async def download_report_text(session_id: str, request: Request):
     """下载文本格式报告"""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+    session = get_owned_session(session_id, request)
     
     report = session.generate_report()
     summary = report.get("summary", {})
@@ -2134,10 +2261,11 @@ async def download_report_text(session_id: str):
 
 
 @app.delete("/api/session/{session_id}")
-async def delete_session(session_id: str):
+async def delete_session(session_id: str, request: Request):
     session = sessions.get(session_id)
     if not session:
         return UTF8JSONResponse(content={"ok": True, "already_gone": True})
+    _assert_owner(session, request.scope["user"])
 
     # 1. 标记停止请求（防止新的 /run 被接受）
     session._stop_requested = True
@@ -2177,10 +2305,8 @@ async def delete_session(session_id: str):
 # ============================================================
 
 @app.get("/api/session/{session_id}/stream")
-async def stream_updates(session_id: str):
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
+async def stream_updates(session_id: str, request: Request):
+    session = get_owned_session(session_id, request)
 
     async def event_generator():
         last_msg_id = None

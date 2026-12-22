@@ -81,6 +81,36 @@ if ($noresetKey -and $noresetKey -ne 'your_deepseek_api_key_here') {
 }
 
 # ============================================================
+# 2.5 Direct route precheck (BEFORE anything is stopped or started)
+# cloudflared 2026.7.1 dials api.trycloudflare.com on its own and ignores
+# HTTPS_PROXY / the system proxy: pointing HTTPS_PROXY at a closed port gives
+# "context deadline exceeded", not "proxyconnect: connection refused".
+# So a quick tunnel only works while a *direct* route to Cloudflare is up.
+# ============================================================
+Write-Step "Checking direct route to Cloudflare..."
+
+# Probe the edge, not /tunnel: hitting the tunnel endpoint on every launch
+# burns the account-less quick-tunnel quota (observed HTTP 429).
+$directCode = (curl.exe -s -o "NUL" -m 12 -w "%{http_code}" "https://api.cloudflare.com/client/v4/branches" 2>$null)
+if ($directCode -match '^\d{3}$' -and [int]$directCode -lt 500) {
+    Write-OK "Direct route to Cloudflare is up (HTTP $directCode)"
+} else {
+    Write-Err "Direct route to Cloudflare is down (probe HTTP '$directCode') - skipping tunnel attempts"
+    $ie = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -ErrorAction SilentlyContinue
+    if ($ie -and $ie.ProxyEnable -eq 1 -and $ie.ProxyServer) {
+        Write-Host "  Your system proxy ($($ie.ProxyServer)) may well reach Cloudflare, but cloudflared" -ForegroundColor Yellow
+        Write-Host "  will not use it. Enable TUN mode (virtual NIC) in that client, or wait for the" -ForegroundColor Yellow
+        Write-Host "  direct route to come back, then rerun." -ForegroundColor Yellow
+    } else {
+        Write-Host "  No system proxy is set. Quick tunnels need a direct route to Cloudflare." -ForegroundColor Yellow
+    }
+    Write-Host "  No service was stopped or started by this run." -ForegroundColor Green
+    Write-Host ""
+    pause
+    exit 1
+}
+
+# ============================================================
 # 3. Kill old processes
 # ============================================================
 Write-Step "Stopping old instances..."
@@ -128,51 +158,87 @@ Write-Step "Starting Cloudflare tunnels..."
 
 Remove-Item "$TEMP_DIR\cloudflared_*" -Force -ErrorAction SilentlyContinue
 
-$procCf5000 = Start-Process -FilePath "cloudflared" `
-    -ArgumentList "tunnel", "--url", "http://localhost:5000", "--protocol", "http2" `
-    -PassThru -WindowStyle Hidden `
-    -RedirectStandardOutput "$TEMP_DIR\cloudflared_5000_stdout.log" `
-    -RedirectStandardError "$TEMP_DIR\cloudflared_5000_stderr.log"
-Write-OK "fin_ver tunnel started (PID $($procCf5000.Id))"
-
-$procCf5001 = Start-Process -FilePath "cloudflared" `
-    -ArgumentList "tunnel", "--url", "http://localhost:5001", "--protocol", "http2" `
-    -PassThru -WindowStyle Hidden `
-    -RedirectStandardOutput "$TEMP_DIR\cloudflared_5001_stdout.log" `
-    -RedirectStandardError "$TEMP_DIR\cloudflared_5001_stderr.log"
-Write-OK "noreset tunnel started (PID $($procCf5001.Id))"
-
-# ============================================================
-# 6. Get public URLs
-# ============================================================
-Write-Host ""
-Write-Step "Obtaining public URLs..."
-
-function Get-TunnelURL($stdoutLog, $stderrLog, $timeoutSec = 45) {
+# A real quick-tunnel URL is a random subdomain; cloudflared also prints
+# "https://api.trycloudflare.com/tunnel" inside its failure message, so exclude "api.".
+function Get-TunnelURL($stdoutLog, $stderrLog, $procId, $timeoutSec = 60) {
     $start = Get-Date
     while (((Get-Date) - $start).TotalSeconds -lt $timeoutSec) {
         foreach ($log in @($stdoutLog, $stderrLog)) {
-            if (Test-Path $log) {
-                $content = Get-Content $log -Raw -ErrorAction SilentlyContinue
-                if ($content -match '(https://[a-z0-9-]+\.trycloudflare\.com)') {
-                    return $Matches[1]
+            if (-not (Test-Path $log)) { continue }
+            foreach ($line in @(Get-Content $log -ErrorAction SilentlyContinue)) {
+                if ($line -match '(https://(?!api\.)[a-z0-9-]+\.trycloudflare\.com)') {
+                    return @{ Url = $Matches[1]; Error = $null }
+                }
+                if ($line -match 'failed to request quick Tunnel|hard_fail=true|failed to run the tunnel') {
+                    return @{ Url = $null; Error = ($line.Trim() -replace '^\S+Z\s+(ERR|WRN|INF)\s*', '') }
                 }
             }
+        }
+        if ($procId -and -not (Get-Process -Id $procId -ErrorAction SilentlyContinue)) {
+            return @{ Url = $null; Error = "cloudflared exited before issuing a URL" }
         }
         Write-Host "  ." -NoNewline -ForegroundColor DarkGray
         Start-Sleep 2
     }
-    return $null
+    return @{ Url = $null; Error = "timed out after $timeoutSec s" }
 }
 
-$url5000 = Get-TunnelURL "$TEMP_DIR\cloudflared_5000_stdout.log" "$TEMP_DIR\cloudflared_5000_stderr.log"
-$url5001 = Get-TunnelURL "$TEMP_DIR\cloudflared_5001_stdout.log" "$TEMP_DIR\cloudflared_5001_stderr.log"
+function Start-PublicTunnel($label, $port, $maxAttempts = 2) {
+    $outLog = "$TEMP_DIR\cloudflared_${port}_stdout.log"
+    $errLog = "$TEMP_DIR\cloudflared_${port}_stderr.log"
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        if ($attempt -gt 1) {
+            Write-Warn "$label tunnel retry ($attempt/$maxAttempts)"
+            # Quick-tunnel registration is rate limited per IP; back off.
+            Start-Sleep 15
+        }
+        $proc = Start-Process -FilePath "cloudflared" `
+            -ArgumentList "tunnel", "--url", "http://localhost:$port", "--protocol", "http2", "--no-prechecks" `
+            -PassThru -WindowStyle Hidden `
+            -RedirectStandardOutput $outLog `
+            -RedirectStandardError $errLog
+        Write-Step "$label tunnel starting (PID $($proc.Id), attempt $attempt/$maxAttempts)"
+        $r = Get-TunnelURL $outLog $errLog $proc.Id
+        if ($r.Url) {
+            Write-OK "$label public URL: $($r.Url)"
+            return @{ Proc = $proc; Url = $r.Url }
+        }
+        Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+        Write-Warn "$label attempt $attempt failed: $($r.Error)"
+        # Keep the failing log for post-mortem instead of deleting it.
+        foreach ($log in @($outLog, $errLog)) {
+            if (Test-Path $log) {
+                Move-Item $log ($log -replace '\.log$', "_a${attempt}.log") -Force -ErrorAction SilentlyContinue
+            }
+        }    }
+    return @{ Proc = $null; Url = $null }
+}
+
+$t5000 = Start-PublicTunnel "fin_ver" 5000
+$t5001 = Start-PublicTunnel "noreset" 5001
+$procCf5000 = $t5000.Proc
+$procCf5001 = $t5001.Proc
+$url5000 = $t5000.Url
+$url5001 = $t5001.Url
 
 # ============================================================
 # 7. Display results
 # ============================================================
 Write-Host ""
 Write-Host ""
+
+if (-not $url5000 -and -not $url5001) {
+    Write-Err "No public URL was obtained. Local services keep running."
+    Write-Host "  cloudflared could not register a quick tunnel. The exact error is in:" -ForegroundColor Yellow
+    Write-Host "    $TEMP_DIR\cloudflared_5000_a2.log / cloudflared_5001_a2.log" -ForegroundColor Gray
+    Write-Host "  Direct access to Cloudflare is intermittent on this network and cloudflared cannot" -ForegroundColor Yellow
+    Write-Host "  use a system proxy - enable TUN mode in your proxy client, or rerun later." -ForegroundColor Yellow
+    Write-Host "  Note: https://api.trycloudflare.com/tunnel is the registration endpoint, NOT a public URL." -ForegroundColor Yellow
+    Write-Host ""
+    pause
+    exit 1
+}
+
 Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "  All services started" -ForegroundColor Green
 Write-Host "==========================================" -ForegroundColor Cyan
@@ -186,13 +252,13 @@ if ($url5000) {
     Write-Host "  Public addresses:" -ForegroundColor White
     Write-Host "    fin_ver  : $url5000" -ForegroundColor Yellow
 } else {
-    Write-Warn "fin_ver public URL timeout"
+    Write-Warn "fin_ver public URL unavailable (local only)"
 }
 
 if ($url5001) {
     Write-Host "    noreset  : $url5001" -ForegroundColor Yellow
 } else {
-    Write-Warn "noreset public URL timeout"
+    Write-Warn "noreset public URL unavailable (local only)"
 }
 
 Write-Host ""
@@ -211,10 +277,9 @@ while ($true) {
 Write-Host ""
 Write-Step "Stopping services..."
 
-Stop-Process -Id $procCf5000.Id -Force -ErrorAction SilentlyContinue
-Stop-Process -Id $procCf5001.Id -Force -ErrorAction SilentlyContinue
-Stop-Process -Id $procFin.Id -Force -ErrorAction SilentlyContinue
-Stop-Process -Id $procNo.Id -Force -ErrorAction SilentlyContinue
+foreach ($p in @($procCf5000, $procCf5001, $procFin, $procNo)) {
+    if ($p) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+}
 
 Get-Process -Name "python" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue

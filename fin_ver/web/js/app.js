@@ -97,6 +97,19 @@ function updateUserDisplay() {
     }
 }
 
+// 注册是否要邀请码由服务端决定：本机留空时表单不多这一栏，公网配置后自动出现
+async function refreshAuthConfig() {
+    const group = document.getElementById('register-invite-group');
+    if (!group) return;
+    try {
+        const resp = await fetch(`${API_BASE}/api/auth/config`);
+        const data = await resp.json();
+        group.classList.toggle('hidden', !data.invite_required);
+    } catch (e) {
+        group.classList.add('hidden');
+    }
+}
+
 async function doLogin(username, password) {
     const resp = await fetch(`${API_BASE}/api/auth/login`, {
         method: 'POST',
@@ -114,11 +127,11 @@ async function doLogin(username, password) {
     updateUserDisplay();
 }
 
-async function doRegister(username, password, display_name) {
+async function doRegister(username, password, display_name, invite_code) {
     const resp = await fetch(`${API_BASE}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, display_name })
+        body: JSON.stringify({ username, password, display_name, invite_code })
     });
     const data = await resp.json();
     if (!resp.ok) {
@@ -144,22 +157,181 @@ function doLogout() {
 }
 
 // ============================================================
+// 活跃会话指针（刷新/误关页面后接回正在练的那一局）
+// ============================================================
+// 只存指针，不存对话：会话真身仍在服务端内存里，服务端重启后指针探测会 404，
+// 届时自动清掉并提示去历史记录看报告。key 带用户 id，同机换账号不会串会话。
+
+const LIVE_SESSION_KEY_PREFIX = 'bullying_sim_live_';
+// 重放历史消息时置为 true，跳过逐条渲染的 100ms 停顿
+let instantRender = false;
+
+function liveSessionKey() {
+    return LIVE_SESSION_KEY_PREFIX + (auth.user ? auth.user.id : 'anon');
+}
+
+function saveLiveSession() {
+    if (!state.sessionId || !auth.user) return;
+    try {
+        localStorage.setItem(liveSessionKey(), JSON.stringify({
+            sessionId: state.sessionId,
+            dbSessionId: state.dbSessionId || null,
+            savedAt: Date.now(),
+        }));
+    } catch (e) { /* 配额不足忽略，不影响训练 */ }
+}
+
+function clearLiveSession() {
+    try { localStorage.removeItem(liveSessionKey()); } catch (e) { /* 忽略 */ }
+}
+
+function readLiveSession() {
+    if (!auth.user) return null;
+    try {
+        const raw = localStorage.getItem(liveSessionKey());
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// ============================================================
 // 初始化
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
     // 先检查认证状态
     await checkAuth();
-    
+
     initEventListeners();
     updateLevelInfo(2);
-    loadScenarios();
-    loadParticipants().then(() => {
-        renderParticipantCheckboxes();
-        refreshPersonaDisplay();
-    });
-    loadInterventions();
+    // 三个加载必须等完：接回会话要用情景库补 currentScenario、
+    // 用角色库刷新人设展示、用干预库出推荐
+    await Promise.all([loadScenarios(), loadParticipants(), loadInterventions()]);
+    renderParticipantCheckboxes();
+    refreshPersonaDisplay();
+    await resumeLiveSession();
 });
+
+// 刷新后接回进行中的会话：探服务端 → 重放消息与指标 → 回到「等待干预决策」
+async function resumeLiveSession() {
+    const saved = readLiveSession();
+    if (!saved || !saved.sessionId) return;
+
+    let info;
+    try {
+        info = await apiCall(`/api/session/${saved.sessionId}`, 'GET', null, 0);
+    } catch (e) {
+        // 404 多数是服务端重启过，内存里没有这局了；指针留着没意义
+        clearLiveSession();
+        return;
+    }
+    if (!info || !info.session_id) {
+        clearLiveSession();
+        return;
+    }
+
+    let msgs = [];
+    try {
+        const res = await apiCall(`/api/session/${saved.sessionId}/messages`, 'GET', null, 0);
+        msgs = (res && res.messages) || [];
+    } catch (e) {
+        console.warn('历史消息拉取失败，仅恢复会话状态:', e);
+    }
+
+    // 运行指针与界面参数对齐服务端
+    state.sessionId = info.session_id;
+    state.dbSessionId = info.db_session_id || saved.dbSessionId || null;
+    state.level = info.level || state.level;
+    state.maxRounds = getMaxRounds(state.level);
+    if (info.scenario) state.currentScenario = info.scenario;
+    state.viewingReportSessionId = null;
+    state.isStopping = false;
+    state.roundInProgress = false;
+    state.abortController = null;
+    state.messages = [];
+    state.interventions = [];
+    state.lastReport = null;
+    state.lastReportSessionId = null;
+    state.guidanceEnabled = false;
+    state.lastCoaching = null;
+
+    document.getElementById('messages-list').innerHTML = '';
+    document.getElementById('empty-state').classList.add('hidden');
+    const hist = document.querySelector('.history-list');
+    if (hist) hist.innerHTML = '';
+
+    // 情景面板对齐到正在练的这一局（进行中同样锁死编辑，与刚点开始时一致）
+    const sc = state.currentScenario;
+    if (sc) {
+        const lib = (state.scenarios || []).find(x => x.id === sc.id) || sc;
+        const sel = document.getElementById('scenario-select');
+        if (sel && lib.id) sel.value = lib.id;
+        document.getElementById('scenario-title').value = sc.title || '';
+        document.getElementById('scenario-desc').value = sc.description || '';
+        setRubricProfile(lib.rubric_profile || sc.rubric_profile ||
+            { levels: { A: null, B: null, C: null, D: null, E: null } });
+        addSystemMessage(`📋 情境:${sc.title || '未命名情境'}`);
+    } else {
+        addSystemMessage(`模拟开始 - ${state.level}级霸凌场景`);
+    }
+
+    // 重放：跳过打字节奏，按消息里的轮次补回分隔线（分隔线只存在于前端）
+    const status = info.status || {};
+    let lastRound = 0;
+    instantRender = true;
+    try {
+        for (const msg of msgs) {
+            const r = msg.round || 0;
+            if (r > lastRound) {
+                addSystemMessage(`--- 第 ${r} 轮对话 ---`);
+                lastRound = r;
+            }
+            await addMessage(msg);
+        }
+    } finally {
+        instantRender = false;
+    }
+    state.currentRound = status.round || lastRound;
+
+    for (const it of (info.interventions || [])) {
+        try { addToHistory(it); } catch (e) { /* 单条历史不影响接回 */ }
+    }
+
+    updateLevelInfo(state.level);
+    updateStatus(status);
+    refreshPersonaDisplay();
+
+    if (status.finished) {
+        // 服务端已自动结束：不再进入运行态，直接给报告入口
+        state.isRunning = false;
+        state.isPaused = false;
+        clearLiveSession();
+        addSystemMessage(`✅ 该局训练已自动结束（第 ${state.currentRound} 轮），可查看报告`);
+        updateButtonStates('stopped');
+        return;
+    }
+
+    state.isRunning = true;
+    state.isPaused = false;
+    updateButtonStates('running');
+    const pauseBtn = document.getElementById('btn-pause');
+    if (pauseBtn) pauseBtn.innerHTML = '⏸️ 暂停模拟';
+    document.getElementById('session-badge').textContent = '运行中';
+    document.getElementById('session-badge').className = 'badge running';
+    document.getElementById('intervention-input').disabled = false;
+    document.getElementById('btn-intervene').disabled = false;
+    const scenarioSelect = document.getElementById('scenario-select');
+    if (scenarioSelect) scenarioSelect.disabled = true;
+    document.getElementById('scenario-title').disabled = true;
+    document.getElementById('scenario-desc').disabled = true;
+    document.querySelectorAll('#rubric-profile-editor select').forEach(s => { s.disabled = true; });
+
+    addSystemMessage(`↩️ 已接回上次正在进行的训练（当前第 ${state.currentRound} 轮）`);
+    // 回到本轮的决策点：上一轮的干预决策随页面一起丢了，这里重新给出选择入口
+    showInterventionConfirm();
+    setTimeout(() => loadRecommendedInterventions(), 300);
+}
 
 // ============================================================
 // 事件监听
@@ -430,6 +602,8 @@ function initEventListeners() {
 // ============================================================
 
 function initAuthListeners() {
+    refreshAuthConfig();
+
     // Tab 切换
     document.querySelectorAll('.auth-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -471,11 +645,19 @@ function initAuthListeners() {
         const password = document.getElementById('register-password').value;
         const password2 = document.getElementById('register-password2').value;
         const displayName = document.getElementById('register-displayname').value.trim();
+        const inviteGroup = document.getElementById('register-invite-group');
+        const inviteEl = document.getElementById('register-invite');
+        const invite = inviteEl ? inviteEl.value.trim() : '';
         const errorEl = document.getElementById('register-error');
         errorEl.classList.add('hidden');
 
         if (!username || username.length < 2) {
             errorEl.textContent = '用户名至少2个字符';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+        if (inviteGroup && !inviteGroup.classList.contains('hidden') && !invite) {
+            errorEl.textContent = '请填写邀请码';
             errorEl.classList.remove('hidden');
             return;
         }
@@ -491,7 +673,7 @@ function initAuthListeners() {
         }
 
         try {
-            await doRegister(username, password, displayName || undefined);
+            await doRegister(username, password, displayName || undefined, invite);
             location.reload();
         } catch (e) {
             errorEl.textContent = e.message;
@@ -503,6 +685,7 @@ function initAuthListeners() {
     document.getElementById('btn-logout').addEventListener('click', () => {
         if (confirm('确定要退出登录吗？')) {
             doLogout();
+            refreshAuthConfig();
         }
     });
 
@@ -631,6 +814,7 @@ async function startSimulation() {
         state.sessionId = result.session_id;
         // R27：记录 DB 会话ID（数据库报告/会话以其为准），供历史记录持久打开完整报告
         state.dbSessionId = result.db_session_id || null;
+        saveLiveSession();
         // 任务#87：新会话即新运行指针，历史报告查看指针必须复位
         state.viewingReportSessionId = null;
         state.isRunning = true;
@@ -738,6 +922,7 @@ async function finalizeStop(autoEnded = false, autoEndReason = '', resultType = 
     // 确保不会运行
     state.isRunning = false;
     state.isStopping = false;
+    clearLiveSession();
 
     addSystemMessage('🛑 实训结束');
 
@@ -2209,6 +2394,7 @@ async function endSimulation() {
 
     state.isRunning = false;
     state.isPaused = false;
+    clearLiveSession();
 
     // 添加系统消息
     addSystemMessage('会话已结束,正在生成报告...');
@@ -2239,6 +2425,7 @@ function resetToStart() {
     state.viewingReportSessionId = null;
     // R27：清空 DB 会话ID
     state.dbSessionId = null;
+    clearLiveSession();
     // R15：指导门槛状态复位
     state.guidanceEnabled = false;
     state.lastCoaching = null;
@@ -2561,7 +2748,7 @@ async function addMessage(msg) {
     const container = document.getElementById('messages-container');
     container.scrollTop = container.scrollHeight;
 
-    await delay(100);
+    if (!instantRender) await delay(100);
 }
 
 function addSystemMessage(content) {

@@ -186,7 +186,12 @@ class SessionManager:
 
     def _init_logging(self):
         """初始化日志目录"""
-        self.log_dir = Path(__file__).parent.parent / "logs" / f"sim_{int(self.started_at.timestamp())}"
+        # 目录名必须带上 session_id：只用秒级时间戳时，同一秒内创建的多个会话会
+        # 共用同一目录，session_log.md 被后写者整体覆盖，下载/报告读到的会是别人的记录。
+        self.log_dir = (
+            Path(__file__).parent.parent / "logs"
+            / f"sim_{int(self.started_at.timestamp())}_{self.session_id}"
+        )
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.session_log_file = self.log_dir / "session_log.json"
         self.session_md_file = self.log_dir / "session_log.md"

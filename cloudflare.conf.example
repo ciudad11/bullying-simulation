@@ -1,0 +1,12 @@
+# Cloudflare 快速隧道配置：复制为 cloudflare.conf 后按需修改（cloudflare.conf 已加入 .gitignore）
+# 快速隧道不需要账号、不需要 token，进程启动时由 Cloudflare 现场签发一个随机域名
+#
+# 1 = 为该端口开隧道，留空或 0 = 不开
+# 5000 = fin_ver（正式版）
+ENABLE_5000=1
+# 5001 = noreset（不重置版）
+ENABLE_5001=
+
+# cloudflared.exe 的绝对路径；留空则自动找 <项目>\cloudflared\cloudflared.exe、
+# <项目>\cloudflared.exe、PATH、C:\Program Files (x86)\cloudflared\、C:\Program Files\cloudflared\
+CF_EXE=

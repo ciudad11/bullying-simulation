@@ -529,14 +529,16 @@ def build_improvement_plan(round_analyses: List[Dict], threshold: int = DEFAULT_
             "avoid": g["avoid"],
         })
 
-    # —— 风险提醒 ——
+    # —— 风险提醒（统计口径：历史上触发过该风险的轮次数；仅用于报告展示，不回流评分）——
     risk_count: Dict[str, Dict] = {}
     for a in scored:
         for r in a.get("risk_flags", []):
             slot = risk_count.setdefault(r["code"], {"code": r["code"], "label": r.get("label", r["code"]),
                                                       "advice": r.get("advice", ""), "avoid": r.get("avoid", ""),
                                                       "rounds": [], "evidence": []})
-            slot["rounds"].append(a.get("round"))
+            rn = a.get("round")
+            if rn not in slot["rounds"]:
+                slot["rounds"].append(rn)
             if r.get("evidence"):
                 slot["evidence"].append(_truncate(r["evidence"][0], 50))
     plan["risk_reminders"] = [

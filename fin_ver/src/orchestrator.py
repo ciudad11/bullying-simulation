@@ -1058,7 +1058,7 @@ class EnhancedEvaluator:
         except ImportError:
             from multi_agent.llm_client import LLMClient, get_api_key
 
-        # 构建供专家评分的伪状态（完整对话历史，标注发言角色）
+        # 构建供专家评分的伪状态（风险单轮证据窗口：legacy 路径无轮次字段，仅最后一条消息视为本轮；评分仍用完整 message_history）
         pseudo_messages = []
         for i, m in enumerate(self.message_history):
             role = getattr(m, "sender_role", "") or getattr(m, "sender_id", "")
@@ -1071,6 +1071,7 @@ class EnhancedEvaluator:
             ))
         pseudo_state = SimpleNamespace(
             messages=pseudo_messages,
+            round=len(pseudo_messages),
             scenario_title="",
             scenario_description="",
             session_id="legacy",
