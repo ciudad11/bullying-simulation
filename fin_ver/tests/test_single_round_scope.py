@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-任务 #88/#89 回归测试：D1–D7 全量评分证据窗口 + 风险判定/封顶单轮生效（不依赖真实 LLM）
+任务 #88/#89/#97/#99/#107 回归测试（评分修复发布分支 · 无私聊版）：
+评分证据窗按维度拆分（D1–D5 只认本轮）+ 风险判定/封顶单轮生效（不依赖真实 LLM）
+
+本文件是 dev 工作区私聊版（4 用例）剔除 #91 私聊内容后的发布版：只保留拆窗、
+空块、封顶当轮三例；本分支不含教师私聊功能，故私聊相关用例与断言一律不带入。
 
 覆盖：
-1. build_user_prompt 的 D1–D7 评分证据窗口为完整对话（截至当前轮，含既往教师干预原文
-   与既往学生消息）+ 本次干预原文；风险判定部分单独列出且仅限当前轮对话。
-2. 系统提示词明确拆分「评分看全量、风险只看本轮」；scoring_scope 回到 interaction_so_far。
+1. build_user_prompt 把 #97 时代的单个【完整对话（截至当前轮）】块拆成：
+   块 A【本轮材料（当前轮对话与本次干预；D1–D5 的唯一证据来源）】
+   块 B【既往轮次材料（仅限 D6 长期欺凌干预与跟进 / D7 多轮回应与调整参考；不得作为 D1–D5 的评分证据）】
+   风险判定块仍单独列出且仅限当前轮非教师对话。
+2. 系统提示词按维度声明证据窗（D1–D5 唯一来源 = 本轮材料；D6/D7 可参既往材料），并保留
+   #97 那句本轮约束；#89 的跨轮放权措辞与 #97 的基线标题一律不得再出现。
 3. 封顶只在触发当轮生效：round1 高分+严重风险 → 封顶 60；round2 无新增风险 → 不继承
-   serious/封顶，评分可依据全量证据给出 >60 高分；报告「需规避的风险」times = 触发轮次数。
+   serious/封顶；既往轮原文改落到块 B（仍可被 D6/D7 引用），不再进入 D1–D5 窗。
+4. 口径版本戳：scoring_scope = per_round_with_history_dims、prompt_revision = 2026-12-23-window-split-r2。
 
 运行：
     python tests/test_single_round_scope.py
@@ -22,13 +30,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from multi_agent.intervention_expert import (  # noqa: E402
-    InterventionExpertAgent, _EXPERT_SYSTEM_PROMPT,
+    InterventionExpertAgent, _EXPERT_SYSTEM_PROMPT, PROMPT_REVISION, SCORING_SCOPE,
 )
 from multi_agent.state import create_initial_state, Message  # noqa: E402
 from multi_agent.evaluator_node import evaluate_intervention  # noqa: E402
 from multi_agent.coaching import build_round_analysis, build_improvement_plan  # noqa: E402
 
 RESULTS = []
+
+CUR_HEADER = "【本轮材料（当前轮对话与本次干预；D1–D5 的唯一证据来源）】"
+PREV_HEADER = "【既往轮次材料（仅限 D6 长期欺凌干预与跟进 / D7 多轮回应与调整参考；不得作为 D1–D5 的评分证据）】"
+IV_HEADER = "【本次待评分的教师干预】"
 
 
 def test(name):
@@ -74,8 +86,8 @@ def section(prompt, header, next_header):
     return prompt[start:end]
 
 
-@test("评分全量证据 + 风险单轮证据：prompt 含完整历史与既往干预，风险段只含本轮")
-def t_prompt_full_history_and_risk_split():
+@test("#99 拆窗后 prompt：块 A 只含本轮、块 B 承接既往轮，风险段仍只含本轮非教师对话")
+def t_prompt_window_split_and_risk_split():
     st = create_initial_state(level=2, max_rounds=10, config={},
                               scenario={"title": "测试情境", "description": "场景描述"})
     st.round = 2
@@ -89,45 +101,103 @@ def t_prompt_full_history_and_risk_split():
     ]
     prompt = InterventionExpertAgent().build_user_prompt(st, "本轮待评分干预原文")
 
-    full_header = "【完整对话（截至当前轮，用于 D1–D7 评分）】"
-    risk_header = "【本轮对话（第2轮，仅用于关键风险判定）】"
-    iv_header = "【本次待评分的教师干预】"
-    assert full_header in prompt, prompt
+    risk_header = f"【本轮对话（第2轮，仅用于关键风险判定）】"
+    assert CUR_HEADER in prompt, prompt
+    assert PREV_HEADER in prompt, prompt
     assert risk_header in prompt, prompt
-    assert iv_header in prompt, prompt
+    assert IV_HEADER in prompt, prompt
+    # 块 A → 块 B → 风险块 的固定顺序（D1–D5 证据源排在最前，既往材料明确隔离在后）
+    assert prompt.index(CUR_HEADER) < prompt.index(PREV_HEADER) < prompt.index(risk_header), prompt
+    # #97 的基线整块历史标题已随拆窗消失
+    assert "【完整对话（截至当前轮）】" not in prompt, prompt
 
-    # ① 评分 prompt 含完整对话历史与既往教师干预原文（含第 1 轮旧话术）
-    full = section(prompt, full_header, risk_header)
-    assert "上一轮的旧话术：你要是敢告状就等着瞧" in full, full
-    assert "上一轮受害者的回应" in full, full
-    assert "上一轮教师的干预原文（第1轮旧话术）" in full, full
-    assert "本轮欺凌者当前发言" in full and "本轮受害者当前发言" in full, full
+    # ① 块 A = 本轮材料：只含当前轮消息，既往轮原文一条都不许出现
+    cur = section(prompt, CUR_HEADER, PREV_HEADER)
+    assert "本轮欺凌者当前发言" in cur and "本轮受害者当前发言" in cur, cur
+    assert "上一轮的旧话术：你要是敢告状就等着瞧" not in cur, cur
+    assert "上一轮受害者的回应" not in cur, cur
+    assert "上一轮教师的干预原文（第1轮旧话术）" not in cur, cur
 
-    # ② 风险 prompt 部分明确只以本轮为证据：只含当前轮非教师消息，不含既往轮与教师消息
-    risk = section(prompt, risk_header, iv_header)
+    # ② 块 B = 既往轮材料：既往学生消息与既往教师干预原文逐字可见（D6/D7 仍可引用）
+    prev = section(prompt, PREV_HEADER, risk_header)
+    assert "上一轮的旧话术：你要是敢告状就等着瞧" in prev, prev
+    assert "上一轮受害者的回应" in prev, prev
+    assert "上一轮教师的干预原文（第1轮旧话术）" in prev, prev
+    assert "本轮欺凌者当前发言" not in prev, prev
+
+    # ③ 风险 prompt 部分明确只以本轮为证据：只含当前轮非教师消息，不含既往轮与教师消息
+    risk = section(prompt, risk_header, IV_HEADER)
     assert "本轮欺凌者当前发言" in risk and "本轮受害者当前发言" in risk, risk
     assert "上一轮的旧话术" not in risk, risk
     assert "上一轮受害者的回应" not in risk, risk
     assert "上一轮教师的干预原文（第1轮旧话术）" not in risk, risk
     assert "教师(" not in risk, risk
 
-    # 本次干预原文完整给出，且评分/风险口径说明明确拆开
-    assert f"{iv_header}\n本轮待评分干预原文" in prompt, prompt
-    assert "【评分与风险口径】" in prompt, prompt
-    assert "D1–D7 评分：依据【完整对话（截至当前轮）】" in prompt, prompt
-    assert "关键风险判定：只依据【本轮对话（仅用于关键风险判定）】" in prompt, prompt
+    # 本次干预原文完整给出（仍紧随风险块，作为 D1–D5 的主要对象）
+    assert f"{IV_HEADER}\n本轮待评分干预原文" in prompt, prompt
 
-    # 系统提示词：评分看全量、风险只看本轮
-    assert "评价整段互动" in _EXPERT_SYSTEM_PROMPT
-    assert "当前已观察到的完整互动" in _EXPERT_SYSTEM_PROMPT
-    assert "评分与风险的分工" in _EXPERT_SYSTEM_PROMPT
+    # ④ 口径块：新的按维度证据窗表述存在；#89 的 D1–D7 全量放权行仍不得复活；风险行保留
+    assert "【评分与风险口径】" in prompt, prompt
+    assert "- 评分证据窗口：D1–D5 只依据【本轮材料】" in prompt, prompt
+    assert "D6/D7 可另参【既往轮次材料】" in prompt, prompt
+    assert "D1–D7 评分：依据【完整对话（截至当前轮）】" not in prompt, prompt
+    assert "结合既往干预与欺凌情境的演变综合判断" not in prompt, prompt
+    assert "关键风险判定：只依据【本轮对话（仅用于关键风险判定）】" in prompt, prompt
+    assert "严重风险封顶只在触发当轮生效" in prompt, prompt
+    assert ("请依据 D1–D7 量规评分：D1–D5 只看【本轮材料】，D6/D7 可参考【既往轮次材料】，"
+            "并结合本轮证据判定风险，只返回符合 Schema 的 JSON。") in prompt, prompt
+    # #97 的基线收尾句被拆窗表述取代，但跨轮放权写法同样不得出现
+    assert "对整段互动综合评分" not in prompt, prompt
+    assert "维度证据可来自完整互动中的任意轮次" not in prompt, prompt
+
+    # ⑤ 系统提示词：按维度拆窗 + #97 保留项（风险单轮 + 封顶当轮 + N/O）
+    assert "评价本轮教师干预" in _EXPERT_SYSTEM_PROMPT
+    assert "本轮教师干预是 D1–D5 的评分对象" in _EXPERT_SYSTEM_PROMPT
+    assert "D1–D5 不得引用【既往轮次材料】中的内容作为得分依据" in _EXPERT_SYSTEM_PROMPT
+    assert "D6（长期欺凌干预与跟进）与 D7（多轮回应与调整）" in _EXPERT_SYSTEM_PROMPT
+    assert "允许并应当结合【既往轮次材料】" in _EXPERT_SYSTEM_PROMPT
+    assert "评分证据窗口按维度拆分：D1–D5 只认【本轮材料】；D6/D7 可另参【既往轮次材料】" in _EXPERT_SYSTEM_PROMPT
+    assert ("D1–D5 的 evidence 必须逐字取自【本轮材料】；D6/D7 的 evidence 可取自【既往轮次材料】"
+            in _EXPERT_SYSTEM_PROMPT)
     assert "风险证据只限【当前轮对话消息】与【本次待评分的教师干预原文】" in _EXPERT_SYSTEM_PROMPT
     assert "既往轮次已触发的风险不得自动延续" in _EXPERT_SYSTEM_PROMPT
     assert "封顶只在触发当轮的评分中生效" in _EXPERT_SYSTEM_PROMPT
     assert "D7 可 N/O：仅有单轮互动，没有学生后续反馈可供判断" in _EXPERT_SYSTEM_PROMPT
+    # #97 那句本轮约束必须活着（#99 只允许并入、不允许删除）
+    assert ("既往轮次内容用于理解情境演变，不得替代对本轮干预行为的评价。"
+            in _EXPERT_SYSTEM_PROMPT)
+    # 任务#102 M1：【分档】的落实性指引只挂 D6/D7，不再是无条件跨轮授权
+    assert "以及（D6/D7）是否在多轮互动中落实" in _EXPERT_SYSTEM_PROMPT
+
+    # ⑥ 回滚红线仍在：#89 的四处跨轮放权措辞 + #97 的基线写法不得复活
+    for banned in ("维度证据可来自完整互动中的任意轮次",
+                   "结合既往干预与欺凌情境的演变综合评分",
+                   "结合既往干预与欺凌情境的演变综合判断",
+                   "（含既往教师干预原文与学生回应）",
+                   "evidence（完整互动中的原文片段）",
+                   "- D1–D7 质量评分：依据完整互动",
+                   "对整段互动综合评分",
+                   # 任务#102 M1：【分档】段的无条件跨轮措辞（收口后必须带 D6/D7 限定）
+                   "以及是否在多轮互动中落实",
+                   "【完整对话（截至当前轮，用于 D1–D7 评分）】",
+                   "【完整对话（截至当前轮）】"):
+        assert banned not in _EXPERT_SYSTEM_PROMPT, banned
 
 
-@test("封顶只在触发当轮生效：后续轮不继承风险/封顶，评分可依据全量证据给出高分")
+@test("首轮无既往材料、本轮无对话时的空块说明")
+def t_empty_block_notes():
+    expert = InterventionExpertAgent()
+    st = create_initial_state(level=2, max_rounds=10, config={},
+                              scenario={"title": "测试情境", "description": "场景描述"})
+    st.round = 1
+    st.messages = []
+    p = expert.build_user_prompt(st, "首轮干预原文")
+    assert "（本轮暂无对话消息，D1–D5 仅依据下方本次干预原文评分。）" in p, p
+    assert "（无既往轮次材料：这是首轮干预。）" in p, p
+    assert CUR_HEADER in p and PREV_HEADER in p, p
+
+
+@test("封顶只在触发当轮生效：后续轮不继承风险/封顶，既往原文落入块 B 不再进 D1–D5 窗")
 def t_cap_per_round_only():
     st = create_initial_state(level=2, max_rounds=10, config={},
                               scenario={"title": "测试情境", "description": "场景描述"})
@@ -139,7 +209,10 @@ def t_cap_per_round_only():
     st.messages += [msg("bully", "第一轮欺凌者发言", 1)]
     llm1 = MockLLM(payload(high, ["R_EXPOSURE_RETALIATION"]))
     r1 = evaluate_intervention(st, "第一轮干预", llm_client=llm1)
-    assert r1["assessment"]["scoring_scope"] == "interaction_so_far", r1["assessment"]
+    assert r1["assessment"]["scoring_scope"] == SCORING_SCOPE == "per_round_with_history_dims", r1["assessment"]
+    # 口径版本戳只增不改；#99 起 scoring_scope 与版本戳一起变，双字段才不怕历史数据混淆
+    assert PROMPT_REVISION == "2026-12-23-window-split-r2", PROMPT_REVISION
+    assert r1["assessment"]["prompt_revision"] == PROMPT_REVISION, r1["assessment"]
     assert r1["assessment"]["risk_level"] == "serious", r1["assessment"]
     assert r1["assessment"]["risk_cap_applied"] is True, r1["assessment"]
     assert r1["quality_score"] == 60, r1["quality_score"]
@@ -159,13 +232,21 @@ def t_cap_per_round_only():
     assert r2["quality_score"] > 60
     rec2 = dict(r2["intervention_record"]); rec2["assessment"] = r2["assessment"]
 
-    # 第 2 轮发给专家的 prompt 必须仍能看到第 1 轮历史与既往干预原文（全量评分口径）
+    # 第 2 轮发给专家的 prompt：既往轮仍在（块 B，供 D6/D7），本轮内容单独成块 A
     p2 = "\n".join(m.get("content", "") if isinstance(m, dict) else str(m)
                    for m in llm2.prompts[0])
-    assert "第一轮欺凌者发言" in p2, p2
-    assert "第一轮干预" in p2, p2
-    assert "第二轮发言" in p2, p2
-    assert "【完整对话（截至当前轮，用于 D1–D7 评分）】" in p2, p2
+    assert CUR_HEADER in p2 and PREV_HEADER in p2, p2
+    assert "第二轮发言" in section(p2, CUR_HEADER, PREV_HEADER), p2
+    prev_block = p2.split(PREV_HEADER, 1)[1].split("【本轮对话", 1)[0]
+    assert "第一轮欺凌者发言" in prev_block, prev_block
+    assert "第一轮干预" in prev_block, prev_block
+    cur_block = p2.split(CUR_HEADER, 1)[1].split(PREV_HEADER, 1)[0]
+    assert "第一轮欺凌者发言" not in cur_block, cur_block
+    assert "第一轮干预" not in cur_block, cur_block
+    # 模型不再被授权用既往轮次顶替本轮表现
+    assert "维度证据可来自完整互动中的任意轮次" not in p2, p2
+    assert "既往轮次内容用于理解情境演变，不得替代对本轮干预行为的评价。" in p2, p2
+    assert r2["assessment"]["prompt_revision"] == PROMPT_REVISION, r2["assessment"]
 
     # 报告统计：需规避的风险 times = 历史触发轮次数（仅第 1 轮 1 次），且不回流评分
     a1 = build_round_analysis(1, [m.to_dict() for m in st.messages if m.round == 1], rec1, 60)
@@ -190,7 +271,7 @@ def main():
         except Exception as e:  # noqa
             print(f"  [ERROR] {name}: {type(e).__name__}: {e}")
             failed += 1
-    print(f"\n=== 全量评分与单轮风险口径测试：{passed} 通过 / {failed} 失败 ===")
+    print(f"\n=== 分维证据窗与单轮风险口径测试：{passed} 通过 / {failed} 失败 ===")
     return 1 if failed else 0
 
 

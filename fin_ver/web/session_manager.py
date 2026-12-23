@@ -563,6 +563,10 @@ class SessionManager:
             "distress_reduction": _rec.get("distress_reduction", 0),
             # 完整评分明细（七维分档/证据/理由 + 风险明细 + 封顶前后分），供事后逐项复核
             "assessment": result.get("assessment"),
+            # 任务#97/#99：评分口径版本戳（只增不改）。#97 回滚时 scoring_scope 三段同值，
+            # 只能靠它分段；#99 起 scoring_scope 也会变，两者一起写才不怕历史数据混淆。
+            # scoring_scope 随 assessment 整份入库，此处只另提版本戳到记录顶层。
+            "prompt_revision": (result.get("assessment") or {}).get("prompt_revision", ""),
         }
         # R28：占位符替换明细（便于教师核对系统改了哪几处）
         if filled_names:

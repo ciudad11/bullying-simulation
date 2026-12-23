@@ -1279,9 +1279,9 @@ def evaluate_intervention(state: SharedState, intervention_content: str, llm_cli
     """
     评估教师干预质量（Phase 1: 统一评分合同）
 
-    改为调用 InterventionExpertAgent 对整段互动中的本次干预进行 D1-D7 百分制评分：
+    改为调用 InterventionExpertAgent 对教师本轮干预进行 D1-D7 百分制评分：
     - 评分口径 0-100，N/O 维度剔除分母
-    - D1-D7 评分证据窗口为全量互动：场景信息 + 截至当前轮的完整对话（含既往干预原文）+ 本次干预原文
+    - 评分证据窗按维度拆分（任务#99）：D1-D5 只认本轮材料，D6/D7 可另参既往轮次材料
     - 关键风险判定证据窗口维持单轮：仅当前轮对话 + 本次干预原文
     - 严重风险（serious）最终总分封顶 60，且封顶仅在触发当轮评分中生效
     - 后端重算总分，以程序值为准
