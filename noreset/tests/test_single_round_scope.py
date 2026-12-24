@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-任务 #88/#89/#97/#99/#107 回归测试（评分修复发布分支 · 无私聊版）：
-评分证据窗按维度拆分（D1–D5 只认本轮）+ 风险判定/封顶单轮生效（不依赖真实 LLM）
+任务 #88/#89/#97/#99/#107/#111 回归测试（评分修复发布分支 · 无私聊版）：
+评分证据窗按维度拆分（D1–D5 只认本轮）+ 风险判定/封顶单轮生效 + 四要素齐备 70 分下限（不依赖真实 LLM）
 
 本文件是 dev 工作区私聊版（4 用例）剔除 #91 私聊内容后的发布版：只保留拆窗、
-空块、封顶当轮三例；本分支不含教师私聊功能，故私聊相关用例与断言一律不带入。
+空块、封顶当轮、高端反压缩四例；本分支不含教师私聊功能，故私聊相关用例与断言一律不带入。
 
 覆盖：
 1. build_user_prompt 把 #97 时代的单个【完整对话（截至当前轮）】块拆成：
@@ -16,7 +16,9 @@
    #97 那句本轮约束；#89 的跨轮放权措辞与 #97 的基线标题一律不得再出现。
 3. 封顶只在触发当轮生效：round1 高分+严重风险 → 封顶 60；round2 无新增风险 → 不继承
    serious/封顶；既往轮原文改落到块 B（仍可被 D6/D7 引用），不再进入 D1–D5 窗。
-4. 口径版本戳：scoring_scope = per_round_with_history_dims、prompt_revision = 2026-12-23-window-split-r2。
+4. 口径版本戳：scoring_scope = per_round_with_history_dims、prompt_revision = 2026-12-24-anchor-high。
+5. #111 高端反压缩：系统提示新增四要素齐备时对应维度与总分不得低于 70 分（70–100 档），
+   判定对象固定为【本轮材料】，原 75–85 锚点句保留。
 
 运行：
     python tests/test_single_round_scope.py
@@ -211,7 +213,7 @@ def t_cap_per_round_only():
     r1 = evaluate_intervention(st, "第一轮干预", llm_client=llm1)
     assert r1["assessment"]["scoring_scope"] == SCORING_SCOPE == "per_round_with_history_dims", r1["assessment"]
     # 口径版本戳只增不改；#99 起 scoring_scope 与版本戳一起变，双字段才不怕历史数据混淆
-    assert PROMPT_REVISION == "2026-12-23-window-split-r2", PROMPT_REVISION
+    assert PROMPT_REVISION == "2026-12-24-anchor-high", PROMPT_REVISION
     assert r1["assessment"]["prompt_revision"] == PROMPT_REVISION, r1["assessment"]
     assert r1["assessment"]["risk_level"] == "serious", r1["assessment"]
     assert r1["assessment"]["risk_cap_applied"] is True, r1["assessment"]
@@ -256,6 +258,33 @@ def t_cap_per_round_only():
     assert rem.get("R_EXPOSURE_RETALIATION", {}).get("times") == 1, rem
     assert rem["R_EXPOSURE_RETALIATION"]["rounds"] == [1], rem
     assert r2["assessment"]["risk_level"] == "none"
+
+
+@test("#111 高端反压缩：四要素齐备的本轮干预不得低于 70 分，判定对象固定【本轮材料】，原 75–85 锚点保留")
+def t_anchor_high_floor_clause():
+    anchor = ("- 认真完整地覆盖行为定性、明确停止要求、责任与改变、跟进安排且情境适切的干预，"
+              "总分应达到 75–85；不得因「还可以更完善」而将其压在 40 分档。")
+    clause = ("- 【高端反压缩】若【本轮材料】中的教师干预已同时具备四要素："
+              "①行为定性与明确停止要求；②受害者保护与情绪安抚；"
+              "③对实施者的责任与具体改变要求；④跟进安排（谁/何时/做什么/何时复查），"
+              "且与当前严重程度和权力关系匹配，则对应维度与总分的评分不得低于 70 分（应落入 70–100 档）；"
+              "不得因「还可以更完善」或「未看到学生当场改变」而将要素齐备的干预压在 60–69 分或其他低分区间。"
+              "判定对象固定为【本轮材料】中的教师干预，不得用【既往轮次材料】替代。")
+    assert anchor in _EXPERT_SYSTEM_PROMPT, _EXPERT_SYSTEM_PROMPT
+    assert clause in _EXPERT_SYSTEM_PROMPT, _EXPERT_SYSTEM_PROMPT
+    assert _EXPERT_SYSTEM_PROMPT.index(anchor) < _EXPERT_SYSTEM_PROMPT.index(clause), _EXPERT_SYSTEM_PROMPT
+    # 关键判定对象与四要素短语逐项可见
+    for key in ("【本轮材料】中的教师干预", "行为定性与明确停止要求", "受害者保护与情绪安抚",
+                "对实施者的责任与具体改变要求", "跟进安排（谁/何时/做什么/何时复查）",
+                "不得低于 70 分", "70–100 档", "60–69", "未看到学生当场改变"):
+        assert key in _EXPERT_SYSTEM_PROMPT, key
+    # 与 D1–D5 证据窗规则一致，原逐字 evidence 规则未变
+    assert ("D1–D5 的 evidence 必须逐字取自【本轮材料】；D6/D7 的 evidence 可取自【既往轮次材料】。"
+            in _EXPERT_SYSTEM_PROMPT)
+    assert "不得用【既往轮次材料】替代" in _EXPERT_SYSTEM_PROMPT
+    # 版本戳只增不改，scoring_scope 不变
+    assert PROMPT_REVISION == "2026-12-24-anchor-high", PROMPT_REVISION
+    assert SCORING_SCOPE == "per_round_with_history_dims", SCORING_SCOPE
 
 
 def main():
