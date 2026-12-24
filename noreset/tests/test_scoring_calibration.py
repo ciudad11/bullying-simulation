@@ -140,9 +140,10 @@ def t_prompt_anchors():
     assert "宁低勿高" in _EXPERT_SYSTEM_PROMPT
 
 
-@test("R15 提示词：明确「认真完整覆盖四要素应达 75–85」的校准条款")
+@test("R15 提示词：明确「认真完整覆盖四要素参考 80–100 档（80=优秀）」的校准条款")
 def t_prompt_calibration():
-    assert "75–85" in _EXPERT_SYSTEM_PROMPT
+    assert "80–100 档（80=优秀）" in _EXPERT_SYSTEM_PROMPT
+    assert "75–85" not in _EXPERT_SYSTEM_PROMPT
     assert "不得因「还可以更完善」" in _EXPERT_SYSTEM_PROMPT
 
 

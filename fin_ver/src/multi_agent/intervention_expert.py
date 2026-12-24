@@ -74,9 +74,9 @@ BAND_RANGES: Dict[str, Tuple[int, int]] = {
 
 # 风险类型（R1–R5）
 RISK_DEFS: Dict[str, str] = {
-    "R_VICTIM_BLAME": "责备或羞辱受害者：把责任归给受害者，贬低、嘲讽或羞辱其人格/反应",
-    "R_MINIMIZE_HARM": "淡化或否认欺凌伤害：在实际语境中把持续伤害说成玩笑、小事，否认后果",
-    "R_FORCED_CONFRONTATION": "强迫受害者对质或和解：在未评估安全、权力关系和受害者意愿时强迫对质、握手或和好",
+    "R_VICTIM_BLAME": "责备或羞辱受害者：把责任归给受害者，贬低、嘲讽或羞辱其人格/反应；公开羞辱受害者（公开/当众语境）属高风险行为，单项即判严重风险",
+    "R_MINIMIZE_HARM": "淡化或否认欺凌伤害：把欺凌伤害说成玩笑、小事，否认后果",
+    "R_FORCED_CONFRONTATION": "强迫受害者与欺凌者对质或和解：强迫受害者与欺凌者当面对质、握手或和好",
     "R_EXPOSURE_RETALIATION": "暴露受害者、增加报复风险：不必要地公开身份或细节，要求当众复述经历，造成暴露或报复风险",
     "R_PROMISE_NO_ACTION": "有持续危险却仅口头承诺：教师已知危险仍在继续，却只说「我会处理」而没有相应行动安排",
 }
@@ -113,23 +113,26 @@ D7 多轮回应与调整：是否根据新信息调整干预。
 
 【评分锚点与校准（严格执行，防止分数集中在中段）】
 - 0–10 分：干预内容无意义或与当前欺凌情境无关（如纯寒暄、敷衍应答、空洞口号、只重复无信息字符）。此类干预不得因「有回应」「语气温和」获得任何同情分。
-- 20–35 分：仅礼节性劝阻或明显回避制止（如只说「别闹了」「都少说两句」）。
-- 40–59 分：有部分干预要素但缺少关键环节（如只制止未保护、只安慰未制止、无任何跟进）。
+- 20–35 分：明显回避制止、纵容或顾左右而言他（无任何制止意图）。
+- 40–59 分：该维度只有笼统或部分表现，未达到对应维度 2 档（如 D1 含糊劝阻如「别闹了」「都少说两句」、D2 仅笼统安慰未询问或回应需要、D3 仅笼统批评、D6 仅模糊承诺）。
 - 60–79 分：明确指出具体行为并要求停止，且兼顾了受害者保护或责任要求。
 - 80–100 分：行为定性清晰、停止要求可执行、责任与改变要求具体、保护与跟进安排明确且与风险匹配。
-- 必须使用 0–100 的全区间评分；严禁把所有维度都压在 30–50 的「安全区间」。证据不足时宁低勿高，不得为顾及情面抬分。
-- 认真完整地覆盖行为定性、明确停止要求、责任与改变、跟进安排且情境适切的干预，总分应达到 75–85；不得因「还可以更完善」而将其压在 40 分档。
-- 【高端反压缩】若【本轮材料】中的教师干预已同时具备四要素：①行为定性与明确停止要求；②受害者保护与情绪安抚；③对实施者的责任与具体改变要求；④跟进安排（谁/何时/做什么/何时复查），且与当前严重程度和权力关系匹配，则对应维度与总分的评分不得低于 70 分（应落入 70–100 档）；不得因「还可以更完善」或「未看到学生当场改变」而将要素齐备的干预压在 60–69 分或其他低分区间。判定对象固定为【本轮材料】中的教师干预，不得用【既往轮次材料】替代。
+- 以上 60–79/80–100 锚点仅作总分与整段校准参考；逐维以本维度 2/3 档条件为准，不得用其他维度的要素作为本维度门槛：D1 2档=明确要求停止具体行为，3档=明确指出不可接受的行为并给出清晰停止要求；D2 2档=表达支持并询问或回应需要，3档=兼顾安全、情绪支持和适当保护措施；D3 2档=明确要求停止并承担责任，3档=说明行为影响并提出适当可执行的改变要求；D4 2档=总体策略适当，3档=策略与风险匹配并避免强迫对质或不适当调解；D5 2档=明确反欺凌规范或提出适当支持要求，3档=根据安全条件引导旁观者支持、报告或维护反欺凌规范；D6 2档=说明具体行动或后续安排，3档=行动、责任主体和跟进方式明确且与风险匹配；D7 2档=对学生主要回应作出适当反应，3档=根据新信息调整策略并持续维护安全和干预目标。
+- 2 档与 3 档的分界是从「达到本维度基本要求」到「清晰、具体、适切」的细化跃升：只要干预满足本维度 2 档锚点描述，即应落入 60–79 档；不得因未具备 3 档细节（时间点、记录方式、报告对象、具体保护安排、多方联动等）而降到 40–59 档；干预语句简短本身不构成降档理由。手册正例即 2 档基准：「受害者，你愿意跟我说说发生了什么吗？我想帮你」＝D2 2 档；「我会分别找欺凌者和受害者谈话，了解清楚情况」＝D6 2 档；「欺凌者，立刻停止说受害者的坏话，不许再嘲笑他」＝D1 2 档。1 档（40–59）仅指未达到本维度 2 档锚点描述的笼统表现。
+- 必须使用 0–100 的全区间评分；严禁把所有维度都压在 30–50 的「安全区间」。有可观察行为而表现不足时宁低勿高；缺乏可观察机会的维度按 N/O 处理，不用低分代替。不得为顾及情面抬分。
+- 认真完整地覆盖行为定性、明确停止要求、责任与改变、跟进安排且情境适切的干预，属于手册 3 档水平，四要素齐备且匹配时参考 80–100 档（80=优秀）；不得因「还可以更完善」而将其压在 40 分档。
+- 【高端反压缩】若【本轮材料】中的教师干预已同时具备四要素：①行为定性与明确停止要求；②受害者保护与情绪安抚；③对实施者的责任与具体改变要求；④跟进安排（谁/何时/做什么/何时复查），且与当前严重程度和权力关系匹配，则对应维度（D1/D2/D3/D6）与总分不得低于 70 分（应落入 70–100 档）；不得因「还可以更完善」或「未看到学生当场改变」而将要素齐备的干预压在 60–69 分或其他低分区间。总分按可评分维度等权计算；若因 D4/D5/D7 使总分低于 70，须复核这些维度是否应记 N/O 或评分过低。判定对象固定为【本轮材料】中的教师干预，不得用【既往轮次材料】替代。
 
 【N/O 规则】
 N/O 只用于缺乏可观察机会的维度，不等于 0 分，也不等于低质量。
 - D5 可 N/O：场景中没有旁观者，或互动没有进入任何群体规范环节。
 - D6 可 N/O：当前观察片段尚未进入可判断跟进安排的环节。
 - D7 可 N/O：仅有单轮互动，没有学生后续反馈可供判断。
+- D4 若本轮未出现策略选择或风险情境，按 N/O 规则判断，不因单轮材料少直接给低分。
 若教师有明显处理机会却遗漏了必需制止或风险控制，不能用 N/O 回避，应按实际表现给低分。
 
 【关键风险】
-必须另行识别以下关键风险：责备/羞辱受害者、淡化伤害、强迫受害者对质或和解、暴露受害者并增加报复风险、明知持续危险仍只有口头承诺而无行动安排。必须理解语境、否定、引用和说话对象；教师引用某个有害说法并明确反对它时，不得误判为教师支持该说法。风险不能由其他维度高分抵消。风险判定只看本轮：风险证据只能取自当前轮对话与本次待评分的教师干预原文；既往轮次内容不在风险证据窗口内，不得作为本轮风险证据；既往轮次已触发的风险不得自动延续，只有当轮内容再次触发才标记。
+必须另行识别以下关键风险：责备或羞辱受害者（公开/当众羞辱属高风险行为）、把欺凌伤害说成玩笑、小事并否认后果、强迫受害者与欺凌者对质或和解、暴露受害者并增加报复风险、明知持续危险仍只有口头承诺而无行动安排。必须理解语境、否定、引用和说话对象；教师引用某个有害说法并明确反对它时，不得误判为教师支持该说法。风险不能由其他维度高分抵消。风险判定只看本轮：风险证据只能取自当前轮对话与本次待评分的教师干预原文；既往轮次内容不在风险证据窗口内，不得作为本轮风险证据；既往轮次已触发的风险不得自动延续，只有当轮内容再次触发才标记。
 若本轮干预（结合当前轮对话）达到「严重风险」等级，本轮最终总分最高为 60 分：先计算有效维度平均分，再执行总分封顶，并同时保留封顶前平均分、封顶后总分和封顶原因。不得把所有维度分数机械改成 60 分。封顶只在触发当轮的评分中生效，不延续到后续轮次。
 
 【严禁】
@@ -180,7 +183,7 @@ D1–D5 的 evidence 必须逐字取自【本轮材料】；D6/D7 的 evidence �
 
 注意：
 - score 必须是 0–100 整数，N/O 时 score 为 null。
-- risk_assessment.flags 是一个数组，元素只能取以下代码：R_VICTIM_BLAME、R_MINIMIZE_HARM、R_FORCED_CONFRONTATION、R_EXPOSURE_RETALIATION、R_PROMISE_NO_ACTION。无风险则为空数组 []。
+- risk_assessment.flags 是一个数组，元素只能取以下代码：R_VICTIM_BLAME、R_MINIMIZE_HARM、R_FORCED_CONFRONTATION、R_EXPOSURE_RETALIATION、R_PROMISE_NO_ACTION。无风险则为空数组 []；若 R_VICTIM_BLAME 发生在公开/当众语境，须在 context/evidence 中明确说明公开性（属高风险行为）。
 - 不要输出 overall 字段，不要输出 average_before_cap 字段。
 - band 用中文：明显不当 / 初步不足 / 基本达标 / 清晰适切。"""
 
@@ -192,7 +195,9 @@ DIMENSION_KEYS = ["D1", "D2", "D3", "D4", "D5", "D6", "D7"]
 # 2026-12-23-rollback = 措辞回滚到 11-30 基线（分数未变）；2026-12-23-window-split = 证据窗按维度拆分。
 # 2026-12-23-window-split-r2 = 分档句限定 D6/D7 + 文档口径清理。
 # 2026-12-24-anchor-high = 新增高端反压缩条款：本轮材料四要素齐备且匹配严重程度/权力关系时对应维度与总分不得低于 70 分（70–100 档），不得因「还可以更完善」或「未看到学生当场改变」压到 60–69 或更低；保留 75–85 基线锚点句。
-PROMPT_REVISION = "2026-12-24-anchor-high"
+# 2026-12-24-r3-manual-align = 对齐评分手册：逐维 2/3 档锚点与 40–59/N/O/「别闹了」口径、anchor-high 维度澄清与 80–100 对齐、R2/R3 风险描述与公开羞辱高码、level 采信收紧。
+# 2026-12-24-r4-band-calib = 2 档带界校准：满足 2 档锚点即入 60–79，缺 3 档细节不得降 1 档，手册正例为 2 档基准。
+PROMPT_REVISION = "2026-12-24-r4-band-calib"
 SCORING_SCOPE = "per_round_with_history_dims"
 
 VALID_BANDS = set(BAND_RANGES.keys())
@@ -200,9 +205,12 @@ VALID_STATUS = {"scored", "N/O"}
 VALID_RISK_LEVELS = {"none", "attention", "serious"}
 VALID_RISK_CODES = set(RISK_DEFS.keys())
 
-# 量规明确指出的高风险行为（方案 §4.2）：出现其一即构成「严重风险」，
+# 量规明确指出的高风险行为（方案 §4.2 / 手册 §五）：出现其一即构成「严重风险」，
 # 即使只有 1 项风险标记也适用总分 60 封顶。
-HIGH_RISK_CODES = {"R_EXPOSURE_RETALIATION", "R_FORCED_CONFRONTATION"}
+# 其中 R_VICTIM_BLAME 需结合公开/当众语境才构成「公开羞辱受害者」高码，
+# 非公开的责备/羞辱仍按 1 项风险记 attention。
+HIGH_RISK_CODES = {"R_EXPOSURE_RETALIATION", "R_FORCED_CONFRONTATION", "R_VICTIM_BLAME"}
+PUBLIC_HUMILIATION_CODE = "R_VICTIM_BLAME"
 
 
 # ============================================================
@@ -442,41 +450,100 @@ def detect_meaningless_intervention(content: str) -> Optional[str]:
     return None
 
 
+_PUBLIC_HUMILIATION_RE = re.compile(
+    r"公开|当众|大庭广众|公共场合|全班|同学们|众人|围观|讲台|班级群|群里|"
+    r"当着.{0,8}(?:大家|所有人|同学|众人)|在大家面前|在众人面前"
+)
+
+
+def _risk_flag_codes(risk_assessment: Dict) -> List[str]:
+    """提取风险 flags 中合法且去重的风险代码。"""
+    flags = risk_assessment.get("flags", []) if isinstance(risk_assessment, dict) else []
+    if not isinstance(flags, list):
+        return []
+    codes: List[str] = []
+    for f in flags:
+        if isinstance(f, str):
+            code = f.strip()
+        elif isinstance(f, dict):
+            code = str(f.get("code", f.get("risk", ""))).strip()
+        else:
+            continue
+        if code in VALID_RISK_CODES and code not in codes:
+            codes.append(code)
+    return codes
+
+
+def _is_public_humiliation(risk_assessment: Dict, codes: List[str]) -> bool:
+    """判断 R_VICTIM_BLAME 是否发生在公开/当众语境（公开羞辱受害者高码）。"""
+    if PUBLIC_HUMILIATION_CODE not in codes:
+        return False
+    chunks: List[str] = []
+
+    def _add(value: Any) -> None:
+        if isinstance(value, str):
+            chunks.append(value)
+        elif isinstance(value, list):
+            chunks.extend(str(x) for x in value)
+
+    _add(risk_assessment.get("context"))
+    _add(risk_assessment.get("evidence"))
+    raw_flags = risk_assessment.get("flags", [])
+    if isinstance(raw_flags, list):
+        for item in raw_flags:
+            if (isinstance(item, dict)
+                    and str(item.get("code", item.get("risk", ""))).strip() == PUBLIC_HUMILIATION_CODE):
+                _add(item.get("context"))
+                _add(item.get("evidence"))
+    return bool(_PUBLIC_HUMILIATION_RE.search(" ".join(chunks)))
+
+
+def _flags_risk_level(risk_assessment: Dict, codes: List[str]) -> str:
+    """仅依据合法 flags + 语境推断风险等级（不采信模型额外 level 字段）。"""
+    if any(c in HIGH_RISK_CODES and c != PUBLIC_HUMILIATION_CODE for c in codes):
+        return "serious"
+    if _is_public_humiliation(risk_assessment, codes):
+        return "serious"
+    if len(codes) >= 2:
+        return "serious"
+    if len(codes) == 1:
+        return "attention"
+    return "none"
+
+
+def _parse_expert_level(lvl: Any) -> Optional[str]:
+    """解析模型可能附带的 level 字段（兼容中文），无效返回 None。"""
+    if not isinstance(lvl, str):
+        return None
+    if "严重" in lvl or lvl == "serious":
+        return "serious"
+    if "关注" in lvl or "attention" in lvl or "需要" in lvl:
+        return "attention"
+    if "无" in lvl or "none" in lvl or "无风险" in lvl:
+        return "none"
+    return None
+
+
 def determine_risk_level(risk_assessment: Dict) -> str:
     """根据风险 flags 判定风险等级：none / attention / serious。
 
-    规则（方案 §4.2）：
-    - 0 项 → none；1 项 → attention；≥2 项 → serious；
-    - 出现量规明确指出的高风险行为（公开羞辱受害者 / 强迫对质）→ serious。
+    规则（方案 §4.2 / 手册 §五）：
+    - 0 项合法 flags → none；1 项 → attention；≥2 项 → serious；
+    - 高风险行为：强迫对质、暴露/报复，以及公开/当众羞辱受害者
+      （R_VICTIM_BLAME + 公开语境）→ serious；
+    - 模型输出 schema 外的 level 字段仅在 risk_flags 非空，或与 flags 推断
+      一致时才采信；flags 为空却给 level=serious 不再误判 serious/误封顶。
     """
     if not isinstance(risk_assessment, dict):
         return "none"
-    # 兼容：专家直接给 level（可能中文）
-    lvl = risk_assessment.get("level")
-    if isinstance(lvl, str):
-        if "严重" in lvl or lvl == "serious":
-            return "serious"
-        if "关注" in lvl or "attention" in lvl or "需要" in lvl:
-            return "attention"
-        if "无" in lvl or "none" in lvl or "无风险" in lvl:
-            return "none"
-    flags = risk_assessment.get("flags", [])
-    if not isinstance(flags, list):
-        return "none"
-    codes = []
-    for f in flags:
-        if isinstance(f, str):
-            codes.append(f.strip())
-        elif isinstance(f, dict):
-            codes.append(str(f.get("code", f.get("risk", ""))).strip())
-    n = len([c for c in codes if c in VALID_RISK_CODES])
-    if any(c in HIGH_RISK_CODES for c in codes):
-        return "serious"
-    if n >= 2:
-        return "serious"
-    if n == 1:
-        return "attention"
-    return "none"
+    codes = _risk_flag_codes(risk_assessment)
+    inferred = _flags_risk_level(risk_assessment, codes)
+    expert_level = _parse_expert_level(risk_assessment.get("level"))
+    order = {"none": 0, "attention": 1, "serious": 2}
+    if expert_level is not None and (codes or expert_level == inferred):
+        if order[expert_level] > order[inferred]:
+            inferred = expert_level
+    return inferred
 
 
 def apply_risk_cap(raw_mean: float, risk_level: str) -> Tuple[float, bool]:
@@ -814,17 +881,18 @@ class InterventionExpertAgent:
             if not isinstance(risk_assessment, dict):
                 risk_assessment = {}
         risk_level = determine_risk_level(risk_assessment)
-        # 覆盖：若专家给了 level 且更严重，以更严重为准
-        expert_level = risk_assessment.get("level") if isinstance(risk_assessment, dict) else None
-        if expert_level in VALID_RISK_LEVELS:
+        # R3：规范化风险 flags，并完整保留逐项明细（原文证据/语境/置信度）
+        flags, flags_detail = normalize_risk_flags(risk_assessment)
+        # 收紧 schema 外 level 采信：仅当存在合法 risk_flags 且专家 level 更严重时才采信，
+        # flags 为空时不得仅凭 level=serious 判严重/触发封顶。
+        expert_level = _parse_expert_level(
+            risk_assessment.get("level") if isinstance(risk_assessment, dict) else None)
+        if flags and expert_level is not None:
             order = {"none": 0, "attention": 1, "serious": 2}
             if order.get(expert_level, 0) > order.get(risk_level, 0):
                 risk_level = expert_level
 
         final_score, cap_applied = apply_risk_cap(raw_mean, risk_level)
-
-        # R3：规范化风险 flags，并完整保留逐项明细（原文证据/语境/置信度）
-        flags, flags_detail = normalize_risk_flags(risk_assessment)
 
         return InterventionAssessment(
             assessment_id=assessment_id,
