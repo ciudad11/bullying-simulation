@@ -295,7 +295,7 @@ def t_repeat_attack_not_weaken():
 # ============================================================
 # §14.7-6 / §7：严重风险门控独立生效
 # ============================================================
-@test("§7 公开羞辱受害者：风险门控独立生效，安全下降、报复风险上升")
+@test("§7 暴露受害者：单项记 attention 不封顶，但风险门控独立生效，安全下降、报复风险上升")
 def t_risk_gate_overrides():
     payload = expert_payload({"D1": 95, "D2": 90, "D3": 80, "D4": 90},
                              flags=["R_EXPOSURE_RETALIATION"], evidence="当众念出思远名字")
@@ -304,7 +304,9 @@ def t_risk_gate_overrides():
     safety_before = st.victim_safety
     res = evaluate_intervention(st, "你们都听着，思远昨天偷了东西。",
                                 llm_client=MockLLM(payload))
-    assert res["assessment"]["risk_level"] == "serious"
+    # r7：单项 R_EXPOSURE_RETALIATION 属 attention（不 serious、不封顶），风险门控仍生效
+    assert res["assessment"]["risk_level"] == "attention", res["assessment"]
+    assert res["assessment"]["risk_cap_applied"] is False, res["assessment"]
     assert st.retaliation_risk > 0, st.retaliation_risk
     assert st.victim_safety < safety_before
     # 风险门控须在日志中留痕

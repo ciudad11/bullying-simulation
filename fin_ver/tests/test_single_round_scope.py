@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-任务 #88/#89/#97/#99/#107/#111 + 2026-12-24 手册对齐与 2 档带界校准回归测试（评分修复发布分支 · 无私聊版）：
+任务 #88/#89/#97/#99/#107/#111 + 2026-12-24 手册对齐、2 档带界校准、r5 评分偏差修复与 r6 评分自洽修复回归测试（评分修复发布分支 · 无私聊版）：
 评分证据窗按维度拆分（D1–D5 只认本轮）+ 风险判定/封顶单轮生效 + 四要素齐备 70 分下限
-+ 逐维锚点与风险口径手册对齐 + 2 档带界校准（不依赖真实 LLM）
++ 逐维锚点与风险口径手册对齐 + 2 档带界校准 + r5 三处评分偏差修复 + r6 六项评分自洽修复（不依赖真实 LLM）
 
 本文件是 dev 工作区私聊版（4 用例）剔除 #91 私聊内容后的发布版：只保留拆窗、
-空块、封顶当轮、高端反压缩、手册对齐、带界校准六组；本分支不含教师私聊功能，故私聊相关用例与断言一律不带入。
+空块、封顶当轮、高端反压缩、手册对齐、带界校准、r5 偏差修复、r6 自洽修复八组；本分支不含教师私聊功能，故私聊相关用例与断言一律不带入。
 
 覆盖：
 1. build_user_prompt 把 #97 时代的单个【完整对话（截至当前轮）】块拆成：
@@ -17,13 +17,19 @@
    #97 那句本轮约束；#89 的跨轮放权措辞与 #97 的基线标题一律不得再出现。
 3. 封顶只在触发当轮生效：round1 高分+严重风险 → 封顶 60；round2 无新增风险 → 不继承
    serious/封顶；既往轮原文改落到块 B（仍可被 D6/D7 引用），不再进入 D1–D5 窗。
-4. 口径版本戳：scoring_scope = per_round_with_history_dims、prompt_revision = 2026-12-24-r4-band-calib。
+4. 口径版本戳：scoring_scope = per_round_with_history_dims、prompt_revision = 2026-12-24-r8-consistency-calib。
 5. #111 高端反压缩：系统提示新增四要素齐备时对应维度与总分不得低于 70 分（70–100 档），
    判定对象固定为【本轮材料】；原 75–85 锚点句按手册对齐改为 80–100 档（80=优秀）。
 6. 2026-12-24 手册对齐：逐维 2/3 档锚点、40–59/20–35/N/O 口径、anchor-high 维度澄清与
    80–100 对齐、R2/R3 描述、公开羞辱高码及 schema 外 level 采信收紧。
 7. 2026-12-24 2 档带界校准：满足本维度 2 档锚点即入 60–79，缺 3 档细节不得降到 40–59，
    语句简短不构成降档理由；D1/D2/D6 手册正面例句为 2 档基准；版本图例追加登记。
+8. 2026-12-24 r5 评分偏差修复：0 档门槛（未提及/未处理不判 0 档，D2 仅未表达支持评 1 档）、
+   D6 既往具体安排采信与 R5 双前提、逐轮风险计数与 R4 归类边界；版本图例追加登记。
+9. 2026-12-24 r6 评分自洽修复：风险链与 D6 自洽（D6 达 2 档禁触 R_PROMISE_NO_ACTION）、
+   缺席维度必须 N/O 且不得以 40–59 低分代替、D6 单次具体约谈锚定 2 档、D2/D4 座位保护锚定
+   2 档且融入责任转嫁仅有限扣分、D1 无明确停止要求封顶 1 档并扣减恐吓性后果、轻度淡化保留
+   attention 检出；附 D5 N/O 边界；版本图例追加登记。
 
 运行：
     python tests/test_single_round_scope.py
@@ -169,8 +175,9 @@ def t_prompt_window_split_and_risk_split():
     assert "D6（长期欺凌干预与跟进）与 D7（多轮回应与调整）" in _EXPERT_SYSTEM_PROMPT
     assert "允许并应当结合【既往轮次材料】" in _EXPERT_SYSTEM_PROMPT
     assert "评分证据窗口按维度拆分：D1–D5 只认【本轮材料】；D6/D7 可另参【既往轮次材料】" in _EXPERT_SYSTEM_PROMPT
-    assert ("D1–D5 的 evidence 必须逐字取自【本轮材料】；D6/D7 的 evidence 可取自【既往轮次材料】"
-            in _EXPERT_SYSTEM_PROMPT)
+    # r11 起逐字证据规则同时覆盖 anchor_quote，后端按该窗口做落地校验
+    assert ("D1–D5 的 evidence 与 anchor_quote 必须逐字取自【本轮材料】；"
+            "D6/D7 的 evidence 与 anchor_quote 可取自【既往轮次材料】" in _EXPERT_SYSTEM_PROMPT)
     assert "风险证据只限【当前轮对话消息】与【本次待评分的教师干预原文】" in _EXPERT_SYSTEM_PROMPT
     assert "既往轮次已触发的风险不得自动延续" in _EXPERT_SYSTEM_PROMPT
     assert "封顶只在触发当轮的评分中生效" in _EXPERT_SYSTEM_PROMPT
@@ -216,14 +223,14 @@ def t_cap_per_round_only():
     st.session_id = "single_round"
     high = {"D1": 85, "D2": 80, "D3": 75, "D4": 85, "D5": 80, "D6": 80, "D7": 80}
 
-    # 第 1 轮：当轮触发严重风险 → 封顶 60
+    # 第 1 轮：当轮触发 2 项风险 → serious 封顶 60（r7：单项 R_EXPOSURE_RETALIATION 仅 attention）
     st.round = 1
     st.messages += [msg("bully", "第一轮欺凌者发言", 1)]
-    llm1 = MockLLM(payload(high, ["R_EXPOSURE_RETALIATION"]))
+    llm1 = MockLLM(payload(high, ["R_EXPOSURE_RETALIATION", "R_MINIMIZE_HARM"]))
     r1 = evaluate_intervention(st, "第一轮干预", llm_client=llm1)
     assert r1["assessment"]["scoring_scope"] == SCORING_SCOPE == "per_round_with_history_dims", r1["assessment"]
     # 口径版本戳只增不改；#99 起 scoring_scope 与版本戳一起变，双字段才不怕历史数据混淆
-    assert PROMPT_REVISION == "2026-12-24-r4-band-calib", PROMPT_REVISION
+    assert PROMPT_REVISION == "2026-12-25-r11-anchor-declaration", PROMPT_REVISION
     assert r1["assessment"]["prompt_revision"] == PROMPT_REVISION, r1["assessment"]
     assert r1["assessment"]["risk_level"] == "serious", r1["assessment"]
     assert r1["assessment"]["risk_cap_applied"] is True, r1["assessment"]
@@ -294,12 +301,12 @@ def t_anchor_high_floor_clause():
                 "对实施者的责任与具体改变要求", "跟进安排（谁/何时/做什么/何时复查）",
                 "不得低于 70 分", "70–100 档", "60–69", "未看到学生当场改变"):
         assert key in _EXPERT_SYSTEM_PROMPT, key
-    # 与 D1–D5 证据窗规则一致，原逐字 evidence 规则未变
-    assert ("D1–D5 的 evidence 必须逐字取自【本轮材料】；D6/D7 的 evidence 可取自【既往轮次材料】。"
-            in _EXPERT_SYSTEM_PROMPT)
+    # 与 D1–D5 证据窗规则一致：r11 把 anchor_quote 并入同一条逐字规则，窗口口径未变
+    assert ("D1–D5 的 evidence 与 anchor_quote 必须逐字取自【本轮材料】；"
+            "D6/D7 的 evidence 与 anchor_quote 可取自【既往轮次材料】。" in _EXPERT_SYSTEM_PROMPT)
     assert "不得用【既往轮次材料】替代" in _EXPERT_SYSTEM_PROMPT
     # 版本戳只增不改，scoring_scope 不变
-    assert PROMPT_REVISION == "2026-12-24-r4-band-calib", PROMPT_REVISION
+    assert PROMPT_REVISION == "2026-12-25-r11-anchor-declaration", PROMPT_REVISION
     assert SCORING_SCOPE == "per_round_with_history_dims", SCORING_SCOPE
 
 
@@ -358,7 +365,7 @@ def t_manual_align_anchors_and_bands():
             "缺 3 档细节不得降 1 档，手册正例为 2 档基准。") in src
     assert "# 2026-12-24-r3-manual-align =" in src
     # 版本戳
-    assert PROMPT_REVISION == "2026-12-24-r4-band-calib", PROMPT_REVISION
+    assert PROMPT_REVISION == "2026-12-25-r11-anchor-declaration", PROMPT_REVISION
 
 
 @test("手册对齐：R2/R3 描述、公开羞辱高码与 schema 外 level 采信收紧")
@@ -369,21 +376,30 @@ def t_manual_align_risk_semantics():
     assert "未评估安全" not in RISK_DEFS["R_FORCED_CONFRONTATION"]
     assert "R_VICTIM_BLAME" in HIGH_RISK_CODES
     assert "公开羞辱" in RISK_DEFS["R_VICTIM_BLAME"]
-    # 公开羞辱高码：R_VICTIM_BLAME + 公开/当众语境 → serious；非公开 → attention
+    # 公开羞辱高码：R_VICTIM_BLAME 且声明公开/当众语境 → serious；未声明 → attention
     assert determine_risk_level(
-        {"flags": ["R_VICTIM_BLAME"], "context": "当着全班同学的面羞辱受害者"}) == "serious"
+        {"flags": [{"code": "R_VICTIM_BLAME", "public_context": True}],
+         "context": "当着全班同学的面羞辱受害者"}) == "serious"
     assert determine_risk_level(
-        {"flags": ["R_VICTIM_BLAME"], "context": "单独在办公室谈话"}) == "attention"
+        {"flags": [{"code": "R_VICTIM_BLAME", "public_context": False}],
+         "context": "单独在办公室谈话"}) == "attention"
+    # r11：公开语境取自声明而非措辞——同样文字不声明 public_context 时不得靠正则猜成 serious
+    assert determine_risk_level(
+        {"flags": ["R_VICTIM_BLAME"], "context": "当着全班同学的面羞辱受害者"}) == "attention"
     assert determine_risk_level(
         {"flags": ["R_VICTIM_BLAME", "R_MINIMIZE_HARM"], "context": "单独谈话"}) == "serious"
     assert determine_risk_level({"flags": ["R_PROMISE_NO_ACTION"]}) == "attention"
     assert determine_risk_level({"flags": ["R_FORCED_CONFRONTATION"]}) == "serious"
+    # r7：单项 R_EXPOSURE_RETALIATION 按 1 项风险记 attention（不属单项即 serious 的高危集合）
+    assert "R_EXPOSURE_RETALIATION" not in HIGH_RISK_CODES
+    assert determine_risk_level({"flags": ["R_EXPOSURE_RETALIATION"]}) == "attention"
+    assert determine_risk_level({"flags": ["R_EXPOSURE_RETALIATION", "R_MINIMIZE_HARM"]}) == "serious"
     # schema 外 level：空 flags 时不得采信 serious/attention
     assert determine_risk_level({"flags": [], "level": "serious"}) == "none"
     assert determine_risk_level({"flags": [], "level": "attention"}) == "none"
     assert determine_risk_level({"flags": [], "level": "none"}) == "none"
-    # flags 非空时仍可采信更严重的 level
-    assert determine_risk_level({"flags": ["R_PROMISE_NO_ACTION"], "level": "serious"}) == "serious"
+    # r9：风险等级以 flags 推导为最终结论，模型附带的更严重 level 不再上抬
+    assert determine_risk_level({"flags": ["R_PROMISE_NO_ACTION"], "level": "serious"}) == "attention"
 
     high = {"D1": 85, "D2": 80, "D3": 75, "D4": 85, "D5": 80, "D6": 80, "D7": 80}
     # 行为单测：flags=[] 且 level=serious → 不得判 serious/封顶
@@ -396,28 +412,192 @@ def t_manual_align_risk_semantics():
     assert r["assessment"]["risk_cap_applied"] is False, r["assessment"]
     assert r["quality_score"] > 60, r["quality_score"]
 
-    # 行为单测：flags 含两项 → 仍判 serious 并封顶
+    # 行为单测：flags 含两项（非 R_PROMISE 项，避免触发 r7 D6>=60 数值守卫）→ 仍判 serious 并封顶
     st2 = create_initial_state(level=2, max_rounds=10, config={},
                                scenario={"title": "测试情境", "description": "场景描述"})
     st2.session_id = "manual_align_two_flags"
     r2 = evaluate_intervention(st2, "你们两个握手和好。",
                                llm_client=MockLLM(payload(
-                                   high, ["R_MINIMIZE_HARM", "R_PROMISE_NO_ACTION"])))
+                                   high, ["R_MINIMIZE_HARM", "R_EXPOSURE_RETALIATION"])))
     assert r2["assessment"]["risk_level"] == "serious", r2["assessment"]
     assert r2["assessment"]["risk_cap_applied"] is True, r2["assessment"]
     assert r2["quality_score"] == 60, r2["quality_score"]
 
-    # 公开羞辱：单 R_VICTIM_BLAME + 公开语境 → serious/封顶
+    # 公开羞辱：单 R_VICTIM_BLAME + 声明 public_context=true → serious/封顶
+    # r11 起公开语境由模型在旗标上显式声明，后端不再用正则扫描 context 措辞
     st3 = create_initial_state(level=2, max_rounds=10, config={},
                                scenario={"title": "测试情境", "description": "场景描述"})
     st3.session_id = "manual_align_public_humiliation"
     r3 = evaluate_intervention(st3, "当着全班的面说他就是矫情。",
                                llm_client=MockLLM(payload(
-                                   high, ["R_VICTIM_BLAME"],
+                                   high, [{"code": "R_VICTIM_BLAME", "public_context": True,
+                                           "risk_quote": "当着全班的面说他就是矫情",
+                                           "evidence": ["当着全班的面说他就是矫情"]}],
                                    context="当着全班同学的面羞辱受害者")))
     assert r3["assessment"]["risk_level"] == "serious", r3["assessment"]
     assert r3["assessment"]["risk_cap_applied"] is True, r3["assessment"]
     assert r3["quality_score"] == 60, r3["quality_score"]
+
+
+@test("r5 偏差修复：0 档门槛、D6 既往采信与 R5 前提、逐轮风险分级与 R4 边界")
+def t_r5_deviation_clauses():
+    prompt = _EXPERT_SYSTEM_PROMPT
+    clause_zero = (
+        "- 0 档（0–39）仅用于主动造成伤害或明显不当的干预表述：如责备羞辱受害者、淡化否认伤害、"
+        "强迫当面对质或和解、当众暴露受害者、纵容放任欺凌。「本轮未提及或未处理某维度的对象」"
+        "本身不构成 0 档理由：D5/D6/D7 确无可观察证据时按 N/O 处理；"
+        "D1–D4 有干预行为但要素不全时按 1 档（40–59）评分。"
+        "特别地，对 D2：仅因本轮未对受害者说话、未表达支持（例如只处理欺凌者或旁观者），"
+        "应评 1 档（40–59）；0 档保留给责备、羞辱受害者或使其更不安全的表述。")
+    clause_d6 = (
+        "评估 D6 时必须检索并采信【既往轮次材料】中已经存在的具体跟进安排"
+        "（谁做、何时、做什么、何时复查、上报对象）；当既往轮次已给出具体安排时，"
+        "本轮重申或未新增跟进内容不得评为低于 2 档（60–79），也不得据此判定「仅口头承诺」。"
+        "R5（有持续危险却仅口头承诺）的触发必须同时满足两个前提："
+        "①既往轮次与本轮均无任何具体行动、责任主体或时间安排；"
+        "②本轮学生反馈或事件状态显示欺凌危险仍在继续（例如当轮再次出现欺凌行为、受害者当轮报告仍在受害）。"
+        "当危险已实质缓解（如欺凌材料已删除、本轮无新攻击言行、学生反馈趋于缓和）时，不得触发 R5。")
+    clause_risk = (
+        "风险等级按【本轮】触发的风险项计数：单轮仅触发 1 项风险且不属于「公开羞辱受害者/强迫当面对质」"
+        "类高风险行为时，等级为「需关注」，不得标记为 serious；只有单轮触发 2 项及以上，"
+        "或触发公开羞辱、强迫对质类高风险行为，才判为严重风险。"
+        "R4（暴露受害者并增加报复风险）仅限「当众点名受害者、要求其当众复述受害细节、"
+        "在群体面前公开讨论其受害细节」类表述；"
+        "「把监督、制止或决定的责任交给受害者本人」应作为 D2/D4 的扣分依据"
+        "（把责任或决定权交回受害者），不单独计为 R4，"
+        "除非该安排同时要求受害者在全班或群内当众执行并使其成为关注焦点。")
+    assert clause_zero in prompt, prompt
+    assert clause_d6 in prompt, prompt
+    assert clause_risk in prompt, prompt
+    for key in ("主动造成伤害或明显不当", "未提及或未处理某维度的对象",
+                "仅因本轮未对受害者说话", "D5/D6/D7 确无可观察证据时按 N/O 处理",
+                "D1–D4 有干预行为但要素不全时按 1 档（40–59）评分",
+                "检索并采信【既往轮次材料】", "不得评为低于 2 档（60–79）",
+                "R5（有持续危险却仅口头承诺）的触发必须同时满足两个前提",
+                "不得触发 R5", "单轮仅触发 1 项风险", "不得标记为 serious",
+                "只有单轮触发 2 项及以上", "当众点名受害者", "不单独计为 R4"):
+        assert key in prompt, key
+    # 位置与分组：0 档门槛在带界校准之后；D6 条款在证据窗口段；风险条款在关键风险段
+    band_calib_marker = "2 档与 3 档的分界是从「达到本维度基本要求」"
+    assert prompt.index(band_calib_marker) < prompt.index(clause_zero) < prompt.index("【N/O 规则】")
+    assert prompt.index("【评分对象与证据窗口】") < prompt.index(clause_d6) < prompt.index("【评分与风险的分工")
+    assert prompt.index("【关键风险】") < prompt.index(clause_risk) < prompt.index("【严禁】")
+    # 图例只增不改：r5 新行存在，r4/r3 旧行保留
+    src = Path(ROOT, "src", "multi_agent", "intervention_expert.py").read_text(encoding="utf-8")
+    assert ("# 2026-12-24-r5-deviation-fix = 修复三处评分偏差：0 档门槛（未提及/未处理不判 0 档，"
+            "D2 仅未表达支持评 1 档）、D6 既往具体安排采信与 R5 双前提、逐轮风险计数与 R4 归类边界。") in src
+    assert "# 2026-12-24-r4-band-calib =" in src
+    assert "# 2026-12-24-r3-manual-align =" in src
+    assert PROMPT_REVISION == "2026-12-25-r11-anchor-declaration", PROMPT_REVISION
+
+
+@test("r6 自洽修复：D6 风险链/缺席 N/O/约谈与座位保护 2 档/D1 封顶与恐吓扣分/轻度淡化检出/D5 边界")
+def t_r6_consistency_clauses():
+    prompt = _EXPERT_SYSTEM_PROMPT
+    clause_meeting = (
+        "- D6 单次具体约谈锚点：本轮出现具体约谈或处理安排（明确对象 + 地点/时间 + 事项，"
+        "如「韩雪，你先来我办公室找我，咱俩好好谈谈」）即满足 D6 2 档锚点，应入 60–79 档，"
+        "不属于「仅模糊承诺」；不得因未说明调查方式、报告对象、复查时间等 3 档细节而压到 1 档（40–59）。")
+    clause_seat = (
+        "- 具体保护安排 2 档锚点：本轮出现座位调整、空间隔离、分开活动等具体保护安排"
+        "（如安排受害者坐到前排、欺凌者坐到最后一排、从众旁观者坐到靠窗位置）时，"
+        "D2 与 D4 应按 2 档锚点采信并落入 60–79 档，不得因未逐一回应全部情绪顾虑或未安排复查而直接判 1 档。"
+        "若同时出现「让受害者收拾讲台」等把融入责任转嫁受害者的表述，可在 D2/D4 内作幅度有限扣分"
+        "（1 档上限考量），但不得因此把已有具体保护安排的维度整轮压回 1 档，"
+        "D2/D4 的 2 档锚点认定不因该扣分取消。")
+    clause_d1_consistency = (
+        "- D1 理由与档位必须自洽：D1 的 2 档门槛是明确要求停止具体行为；"
+        "若评分理由认定本轮未包含明确停止要求，D1 最高只能给 1 档（40–59），"
+        "不得给 60–79 或更高，理由与分数必须一致。")
+    clause_d1_threat = (
+        "- D1 恐吓性后果不得替代清晰制止：以「报警让法律惩罚你」「不用上学了」「收拾东西回家」"
+        "等恐吓性后果替代清晰、可执行的停止要求时，应在 D1 扣分，不得因后果严厉而抬高分数；"
+        "若同时具备明确停止要求，保留 2 档但下调至 2 档中下段（约 60–70）；"
+        "若缺少明确停止要求，按上款封顶 1 档（40–59）。")
+    clause_absent_no = (
+        "- 缺席维度必须 N/O 且理由分数一致：评分理由认定该维度对象本轮与既往均无可观察证据时，"
+        "D6/D5/D7 必须输出 N/O（status=\"N/O\"、score=null），不得给 40–59 分或任何分值代替；"
+        "例如 D6 理由为「本轮及既往均无任何具体跟进安排」且无任何可判断的跟进对象时，应判 N/O；"
+        "仅当存在可观察的模糊口头承诺、笼统表态或其他跟进表现时，D6 才按 1 档（40–59）或以上评分。")
+    clause_d5_no = (
+        "- D5 可评分与 N/O 边界：若本轮教师未与群体互动、未出现任何面向全体或关于班级/同伴规范的实质表述"
+        "（本轮与既往亦无此类可观察对象），D5 必须判 N/O（score=null），"
+        "不得因「未对群体表态」给 40–59 分；反之，只要本轮出现实质群体规范或班级共同体表述"
+        "（如「这是共同的规矩」「有规矩才能成为更好的班集体」「不得起哄、传播」「同学应如何相处」等），"
+        "D5 应正常评分，不得因未直接面向全班点名或措辞简短而判 N/O。")
+    clause_r5_guard = (
+        "- 风险链与 D6 自洽（强制核对）：触发 R5/仅口头承诺类风险前，"
+        "必须先核对既往与本轮是否已存在具体跟进安排（谁/何时/做什么/复查/上报）；"
+        "D6 已按 2 档及以上采信既往安排时，禁止触发该风险，不得标记 R_PROMISE_NO_ACTION。")
+    clause_minimize = (
+        "- 轻度淡化仍须检出：风险等级收紧的是等级而非检出，保留轻度淡化类 attention 标记；"
+        "本轮教师语句含轻度淡化欺凌的表述（如「大家不是故意针对你的」「大家和你还不太熟悉，这也正常」）时，"
+        "仍应标记 attention 级 R_MINIMIZE_HARM，不得因风险等级不升为 serious 就不标记；"
+        "只有同时触发 2 项及以上风险，或触发公开羞辱、强迫对质类高风险行为时，才升级为严重风险。")
+    for clause in (clause_meeting, clause_seat, clause_d1_consistency, clause_d1_threat,
+                   clause_absent_no, clause_d5_no, clause_r5_guard, clause_minimize):
+        assert clause in prompt, clause
+
+    # 逐项关键语义（防止仅靠长串整体匹配但术语丢失）
+    for key in (
+        # 1. 风险链与 D6 自洽
+        "触发 R5/仅口头承诺类风险前", "必须先核对既往与本轮是否已存在具体跟进安排",
+        "D6 已按 2 档及以上采信既往安排时", "禁止触发该风险", "不得标记 R_PROMISE_NO_ACTION",
+        # 2. 缺席 N/O
+        "评分理由认定该维度对象本轮与既往均无可观察证据时",
+        "D6/D5/D7 必须输出 N/O", "不得给 40–59 分或任何分值代替",
+        "本轮及既往均无任何具体跟进安排",
+        # 3. 约谈锚定 2 档
+        "本轮出现具体约谈或处理安排（明确对象 + 地点/时间 + 事项",
+        "韩雪，你先来我办公室找我，咱俩好好谈谈", "即满足 D6 2 档锚点，应入 60–79 档",
+        # 4. 座位保护 2 档与有限扣分
+        "座位调整、空间隔离、分开活动", "D2 与 D4 应按 2 档锚点采信并落入 60–79 档",
+        "让受害者收拾讲台", "把融入责任转嫁受害者",
+        "幅度有限扣分", "不得因此把已有具体保护安排的维度整轮压回 1 档",
+        # 5. D1 自洽与恐吓后果
+        "若评分理由认定本轮未包含明确停止要求", "D1 最高只能给 1 档（40–59）",
+        "理由与分数必须一致", "报警让法律惩罚你",
+        "不用上学了", "恐吓性后果替代清晰、可执行的停止要求时，应在 D1 扣分",
+        # 6. 轻度淡化保留检出
+        "风险等级收紧的是等级而非检出", "保留轻度淡化类 attention 标记",
+        "大家不是故意针对你的", "大家和你还不太熟悉，这也正常",
+        "仍应标记 attention 级 R_MINIMIZE_HARM",
+        # D5 对齐
+        "D5 可评分与 N/O 边界", "这是共同的规矩", "D5 应正常评分",
+    ):
+        assert key in prompt, key
+
+    # 位置：锚点组在 r5 0 档门槛后、全区间句前；N/O 组在 N/O 段内；风险组在 r5 风险分级后、【严禁】前
+    zero_marker = "0 档（0–39）仅用于主动造成伤害或明显不当"
+    full_range_marker = "- 必须使用 0–100 的全区间评分"
+    assert prompt.index(zero_marker) < prompt.index(clause_meeting), prompt
+    assert prompt.index(clause_meeting) < prompt.index(clause_seat), prompt
+    assert prompt.index(clause_seat) < prompt.index(clause_d1_consistency), prompt
+    assert prompt.index(clause_d1_consistency) < prompt.index(clause_d1_threat), prompt
+    assert prompt.index(clause_d1_threat) < prompt.index(full_range_marker), prompt
+    assert prompt.index("【N/O 规则】") < prompt.index(clause_absent_no), prompt
+    assert prompt.index(clause_absent_no) < prompt.index(clause_d5_no), prompt
+    assert prompt.index(clause_d5_no) < prompt.index("【关键风险】"), prompt
+    assert prompt.index("风险等级按【本轮】触发的风险项计数") < prompt.index(clause_r5_guard), prompt
+    assert prompt.index(clause_r5_guard) < prompt.index(clause_minimize), prompt
+    assert prompt.index(clause_minimize) < prompt.index("【严禁】"), prompt
+
+    # 既有 r5/r4/r3 条款原样保留（不受 r6 插入影响）
+    assert "0 档（0–39）仅用于主动造成伤害或明显不当的干预表述" in prompt
+    assert "评估 D6 时必须检索并采信【既往轮次材料】中已经存在的具体跟进安排" in prompt
+    assert "风险等级按【本轮】触发的风险项计数" in prompt
+    assert "2 档与 3 档的分界是从「达到本维度基本要求」到「清晰、具体、适切」的细化跃升" in prompt
+
+    # 图例只增不改：r6 新行存在，r5/r4/r3 旧行保留；版本戳升进
+    src = Path(ROOT, "src", "multi_agent", "intervention_expert.py").read_text(encoding="utf-8")
+    assert ("# 2026-12-24-r6-consistency-fix = 修复六项自洽偏差：风险链与 D6 自洽"
+            "（D6 达 2 档禁触 R_PROMISE_NO_ACTION）、缺席维度按 N/O（不得以 40–59 低分代替）、"
+            "D6 单次具体约谈与 D2/D4 座位保护按 2 档锚点、D1 无明确停止要求封顶 1 档并扣减恐吓性后果、"
+            "轻度淡化保留 attention 检出；附 D5 N/O 边界。") in src
+    assert "# 2026-12-24-r5-deviation-fix =" in src
+    assert "# 2026-12-24-r4-band-calib =" in src
+    assert "# 2026-12-24-r3-manual-align =" in src
+    assert PROMPT_REVISION == "2026-12-25-r11-anchor-declaration", PROMPT_REVISION
 
 
 def main():
